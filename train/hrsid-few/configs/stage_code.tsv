@@ -1,0 +1,53 @@
+# Code revision used by each stage: module=revision -> history/<module>/<revision>.py
+# (revision = UTC time of day hhmmss at which that version of the module was written).
+seg_r34	augdata=032107 seg_model=032107 train_seg=032107
+det_r50	augdata=032107 det_model=032323 train_det=032107
+seg_r34_native	augdata=032914 dino_model=032605 seg_model=032107 train_seg=032914
+refine	refine_model=033039 seg_model=032107 train_refine=033039
+r1_predict_seg	dino_model=032605 inference_utils=032432 predict_seg=032605 seg_model=032107
+r1_predict_det	det_model=032323 inference_utils=032432 predict_det=032432
+trainpred_hybrid_ref2000	det_dino=033634 det_model=032323 dino_model=032605 inference_utils=032432 predict_hybrid=033634 predict_seg=032605 refine_model=033039 seg_model=032107
+det_dino	augdata=032914 det_dino=033704 det_model=032323 train_det=033634
+r1_post_refine	det_dino=033704 det_model=032323 dino_model=032605 inference_utils=032432 post_refine=033745 predict_hybrid=033634 predict_seg=032605 refine_model=033039 seg_model=032107
+trainpred_hybrid_ref4000_cfar	det_dino=033704 det_model=032323 dino_model=032605 inference_utils=032432 predict_hybrid=034042 predict_seg=032605 refine_model=033039 region_proposals=034042 seg_model=032107
+r1_build_pseudo	build_pseudo=033900
+det_pseudo1	augdata=034211 det_dino=033704 det_model=032323 train_det=033634
+refine_pseudo1	refine_model=033039 seg_model=032107 train_refine=034325
+r1_build_pseudo_recall	build_pseudo=034828
+seg_pseudo_recall	augdata=034828 dino_model=032605 seg_model=032107 train_seg=034828
+r1_add_ignore	add_ignore_regions=035926
+det_dino_pseudo_ft	augdata=035926 det_dino=040132 det_model=032323 ignore_regions=035926 train_det=040132
+center_pseudo	augdata=035926 center_model=041020 seg_model=032107 train_center=041020
+trainpred_center3000	center_model=041020 det_dino=040132 det_model=032323 dino_model=035620 inference_utils=032432 predict_center=041241 predict_hybrid=040224 predict_seg=040639 refine_model=033039 region_proposals=034042 seg_model=032107 split_instances=040639
+refine_r34_iou	refine_model=041732 seg_model=032107 train_refine=041818
+teacher2	center_model=041020 det_dino=040132 det_model=032323 dino_model=035620 inference_utils=032432 predict_center=041732 predict_hybrid=042102 predict_seg=040639 refine_model=041732 region_proposals=034042 seg_model=032107 split_instances=040639
+average_r1	average_weights=042241
+refine_r18_iou	refine_model=041732 seg_model=032107 train_refine=041818
+r2_build	add_ignore_regions=035926 build_pseudo=034828 inference_utils=032432 overlap_fuse=035321 propagate_known=042534
+det_pseudo2	augdata=041514 det_dino=042739 det_model=032323 ignore_regions=035926 train_det=042655
+refine_r34_soft2	refine_model=041732 seg_model=032107 train_refine=045144
+trainpred_local_boundary_base	boundary_model=050543 boundary_refine=050845 center_model=041020 det_dino=042739 det_model=032323 dino_model=035620 inference_utils=032432 predict_center=041732 predict_hybrid=050845 predict_seg=040639 refine_model=041732 region_proposals=034042 seg_model=032107 split_instances=040639
+refine_dino2	dino_model=035620 refine_model=051824 seg_model=032107 train_refine=051824
+trainpred_local_dino_refiner	boundary_model=050543 boundary_refine=050845 center_model=041020 det_dino=053009 det_model=052026 dino_model=035620 inference_utils=032432 predict_center=051336 predict_hybrid=053009 predict_seg=040639 quality_model=052628 refine_model=053050 region_proposals=034042 seg_model=032107 split_instances=040639
+quality_native	dino_model=035620 inference_utils=032432 predict_seg=040639 quality_model=052628 refine_model=053050 seg_model=032107 split_instances=040639 train_quality=052628 train_refine=051824
+boundary_r18	boundary_model=053504 seg_model=032107 train_boundary=053504
+refine_dino2natural	dino_model=035620 refine_model=053050 seg_model=032107 train_refine=053748
+det_dino2_pseudo2	augdata=041514 det_dino=053009 det_model=052026 ignore_regions=035926 train_det=053009
+teacher3	boundary_model=053504 boundary_refine=053504 center_model=041020 det_dino=053009 det_model=052026 dino_model=035620 inference_utils=032432 predict_center=051336 predict_hybrid=054553 predict_seg=040639 quality_model=052628 refine_model=053050 region_proposals=034042 seg_model=032107 split_instances=040639
+r3_build	add_ignore_regions=035926 build_pseudo=053925 inference_utils=032432 overlap_fuse=035321 propagate_known=042534
+r3_precision_build	add_ignore_regions=035926 build_pseudo=053925 inference_utils=032432 overlap_fuse=035321 propagate_known=042534
+seg_precision3	augdata=062917 dino_model=035620 seg_model=032107 train_seg=041514
+det_dino_precision3	augdata=062917 det_dino=053009 det_model=054839 ignore_regions=035926 train_det=054839
+quality_dino2_3	dino_model=035620 inference_utils=032432 predict_seg=040639 quality_model=073126 refine_model=060013 seg_model=032107 split_instances=040639 train_quality=073126 train_refine=073236
+teacher4	boundary_model=071643 boundary_refine=053504 center_model=055302 det_dino=053009 det_model=054839 dino_model=035620 inference_utils=032432 predict_center=060013 predict_hybrid=073840 predict_seg=040639 quality_model=073126 refine_model=060013 region_proposals=034042 seg_model=032107 split_instances=040639
+r4_build	add_ignore_regions=035926 build_pseudo=053925 inference_utils=032432 overlap_fuse=074506 propagate_pixels=080227 visual_overlap=080227
+boundary_dino2_round4	boundary_model=085040 dino_model=035620 refine_model=060013 seg_model=032107 train_boundary=085040
+teacher5	boundary_model=085040 boundary_refine=053504 center_model=055302 det_dino=053009 det_model=054839 dino_model=035620 inference_utils=032432 predict_center=060013 predict_hybrid=090214 predict_seg=040639 quality_model=073126 refine_model=060013 region_proposals=034042 seg_model=032107 split_instances=040639
+r5_build	add_ignore_regions=035926 build_pseudo=053925 inference_utils=032432 overlap_fuse=093333 propagate_pixels=080227 visual_overlap=080227
+det_round5	augdata=062917 det_dino=053009 det_model=054839 ignore_regions=035926 train_det=054839
+det_dino_round5	augdata=062917 det_dino=053009 det_model=054839 ignore_regions=035926 train_det=054839
+refine_dino2_round5	dino_model=035620 refine_model=060013 seg_model=032107 train_refine=073236
+refine_r34_round5	dino_model=035620 refine_model=060013 seg_model=032107 train_refine=073236
+refine_dino_round5	dino_model=035620 refine_model=060013 seg_model=032107 train_refine=073236
+seg_round5	augdata=062917 dino_model=035620 seg_model=032107 train_seg=041514
+boundary_dino_round5	boundary_model=085040 dino_model=035620 refine_model=060013 seg_model=032107 train_boundary=085040

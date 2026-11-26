@@ -1,0 +1,10 @@
+{
+  "models": [
+    {
+      "name": "wide",
+      "weights": "weights/eval_extra_wide.pt",
+      "vflip": true,
+      "regression_radius": 2
+    }
+  ]
+}

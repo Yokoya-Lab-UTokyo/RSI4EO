@@ -1,0 +1,9 @@
+{
+  "models": [
+    {
+      "name": "cnn",
+      "weights": "weights/eval_cnn_all.pt",
+      "vflip": true
+    }
+  ]
+}

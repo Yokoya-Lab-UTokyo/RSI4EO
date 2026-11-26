@@ -1,0 +1,60 @@
+{
+  "models": [
+    {
+      "weights": "weights/final_teacher_cnn.pt",
+      "vflip": true,
+      "calibration": "weights/eval_calibration_cnn_final.pt"
+    },
+    {
+      "weights": "weights/final_teacher_physical.pt",
+      "vflip": true,
+      "regression_radius": 2,
+      "calibration": "weights/eval_calibration_final_physical.pt"
+    },
+    {
+      "weights": "weights/final_teacher_legacy.pt",
+      "vflip": true,
+      "align_to": 1
+    },
+    {
+      "weights": "weights/final_teacher_full.pt",
+      "vflip": true,
+      "regression_radius": 2,
+      "align_to": 1
+    },
+    {
+      "weights": "weights/final_teacher_dino2.pt",
+      "vflip": true,
+      "regression_radius": 2,
+      "align_to": 1
+    },
+    {
+      "weights": "weights/final_teacher_wide.pt",
+      "vflip": true,
+      "regression_radius": 2,
+      "align_to": 1
+    }
+  ],
+  "physical_index": 1,
+  "cache_features": true,
+  "refine_blend": 1.0,
+  "output_clip": [
+    -125.0,
+    61.0
+  ],
+  "bilateral": [
+    5,
+    2.0,
+    2.0
+  ],
+  "refiners": [
+    {
+      "weights": "weights/eval_final_head_0.pt",
+      "flips": true,
+      "probability_average": true,
+      "weight": 1.0,
+      "residual_temperature": 4.0
+    }
+  ],
+  "probability_ensemble": false
+}

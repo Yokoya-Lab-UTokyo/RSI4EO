@@ -1,0 +1,24 @@
+{
+  "models": [
+    {
+      "path": "weights/dino_hold_best.pt",
+      "weight": 0.7,
+      "tta": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "path": "weights/dino_tune_full.pt",
+      "weight": 0.3,
+      "tta": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

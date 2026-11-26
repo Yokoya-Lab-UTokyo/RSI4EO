@@ -1,0 +1,95 @@
+{
+  "models": [
+    {
+      "path": "weights/sat_context_all_2000.pt",
+      "crop": 1024,
+      "stride": 768,
+      "scales": [
+        1.0,
+        1.25,
+        1.5
+      ],
+      "scale_weights": [
+        0.56,
+        0.14,
+        0.3
+      ],
+      "scale_tta": [
+        8,
+        4,
+        4
+      ],
+      "weight": 0.405
+    },
+    {
+      "path": "weights/v2_all_last.pt",
+      "crop": 512,
+      "stride": 384,
+      "scales": [
+        1.0,
+        1.25,
+        1.5
+      ],
+      "scale_weights": [
+        0.56,
+        0.14,
+        0.3
+      ],
+      "scale_tta": [
+        8,
+        4,
+        4
+      ],
+      "weight": 0.216
+    },
+    {
+      "path": "weights/v2_fresh_average.pt",
+      "crop": 512,
+      "stride": 384,
+      "scales": [
+        1.0,
+        1.25,
+        1.5
+      ],
+      "scale_weights": [
+        0.56,
+        0.14,
+        0.3
+      ],
+      "scale_tta": [
+        8,
+        4,
+        4
+      ],
+      "weight": 0.108
+    },
+    {
+      "path": "weights/v2_strong_8000.pt",
+      "crop": 640,
+      "stride": 480,
+      "tta": 4,
+      "weight": 0.08100000000000002
+    },
+    {
+      "path": "weights/v2_large_1000.pt",
+      "crop": 768,
+      "stride": 576,
+      "tta": 1,
+      "scales": [
+        1.0
+      ],
+      "weight": 0.09000000000000001
+    },
+    {
+      "path": "weights/v2_uper_late_all_2000.pt",
+      "crop": 768,
+      "stride": 576,
+      "tta": 4,
+      "weight": 0.1
+    }
+  ],
+  "tta": 8,
+  "batch_size": 6,
+  "gpus": 4,
+  "ensemble_mode": "geometric"
+}

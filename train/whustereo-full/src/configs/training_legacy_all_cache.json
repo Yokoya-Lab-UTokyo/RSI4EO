@@ -1,0 +1,9 @@
+{
+  "models": [
+    {
+      "name": "legacy",
+      "weights": "weights/eval_legacy_all_cache.pt",
+      "vflip": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+"""Learn the conditional distribution of stereo residuals and optimize 3-pixel inlier probability."""
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from refinement_model import FusionRefiner
+
+class DistributionRefiner(FusionRefiner):
+    def __init__(self,teachers=2,norm='batch',radius=16):
+        super().__init__(teachers,norm);self.config.update(radius=radius);self.radius=radius
+        self.out=nn.Conv2d(24,2*radius+1,3,padding=1)
+        self.register_buffer('candidates',torch.arange(-radius,radius+1,dtype=torch.float32).reshape(1,-1,1,1),persistent=False)
+        nn.init.zeros_(self.out.weight)
+        with torch.no_grad():self.out.bias.copy_(-torch.arange(-radius,radius+1,dtype=torch.float32).abs()/2)
+        self.decision='d1'
+    def forward(self,left,warped,physical,preds,dino):
+        x=torch.cat([left,warped,left-warped,physical/64,preds/64,preds.std(1,keepdim=True,unbiased=False)/8],1)
+        a=self.enc0(x);b=self.enc1(a);c=self.enc2(b);d=self.enc3(c);e=self.enc4(d);di=self.dino(dino)
+        if di.shape[-2:]!=e.shape[-2:]:di=F.interpolate(di,size=e.shape[-2:],mode='bilinear',align_corners=False)
+        e=self.fuse(torch.cat([e,di],1))
+        for skip,layer in [(d,self.dec3),(c,self.dec2),(b,self.dec1),(a,self.dec0)]:e=layer(torch.cat([F.interpolate(e,size=skip.shape[-2:],mode='bilinear',align_corners=False),skip],1))
+        logits=self.out(e).float();prob=logits.softmax(1);base=preds.float().mean(1,keepdim=True)
+        mean=base+(prob*self.candidates).sum(1,keepdim=True)
+        # Six-pixel windows centred on half bins. Their centres maximize the
+        # posterior probability of an error within the task's three-pixel tolerance.
+        padded=F.pad(prob,(0,0,0,0,3,3));mass=sum(padded[:,j:j+prob.shape[1]+1] for j in range(6))
+        index=mass.argmax(1,keepdim=True);mode=index.float()-self.radius-.5
+        decision=base+mode
+        if self.training:return {'pred':mean,'logits':logits,'base':base,'d1pred':decision}
+        if self.decision=='mean':return mean
+        if self.decision=='blend':return .5*(mean+decision)
+        return decision

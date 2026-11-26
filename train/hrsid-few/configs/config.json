@@ -1,0 +1,15 @@
+{
+  "kind": "best",
+  "workers": 4,
+  "profiles": "profiles/validated_final.json",
+  "member_weights": [
+    1.0,
+    0.875,
+    0.658
+  ],
+  "support": 0.2,
+  "overlap": false,
+  "visual_overlap": false,
+  "quality": "weights/quality_dino2_3_s8000.pt",
+  "quality_weight": 0.25
+}

@@ -1,0 +1,28 @@
+{
+  "models": [
+    {
+      "name": "physical",
+      "weights": "weights/final_teacher_physical.pt",
+      "vflip": true,
+      "regression_radius": 2
+    },
+    {
+      "name": "full",
+      "weights": "weights/final_teacher_full.pt",
+      "vflip": true,
+      "regression_radius": 2
+    },
+    {
+      "name": "dino2",
+      "weights": "weights/final_teacher_dino2.pt",
+      "vflip": true,
+      "regression_radius": 2
+    },
+    {
+      "name": "wide",
+      "weights": "weights/final_teacher_wide.pt",
+      "vflip": true,
+      "regression_radius": 2
+    }
+  ]
+}

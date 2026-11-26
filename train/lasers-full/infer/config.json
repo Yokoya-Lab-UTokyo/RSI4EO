@@ -1,0 +1,99 @@
+{
+  "query_ensemble_router_checkpoint": "artifacts/query_kind.joblib",
+  "query_ensembles": {
+    "explicit": {
+      "qwen_base": "/opt/checkpoints/hf/Qwen3-VL-4B-Instruct",
+      "qwen_adapter": "artifacts/qwen4_categories_step1500",
+      "qwen_size": 1024,
+      "seg_checkpoint": "artifacts/seg_768_final.pt",
+      "seg_size": 768,
+      "batch": 4,
+      "use_sam": true,
+      "sam_weight": 0.75,
+      "threshold": 0.5,
+      "box_margin": -1,
+      "sam_checkpoint": "artifacts/sam_full_completed_v1.pt",
+      "max_new_tokens": 1024,
+      "qwen_upscale": true,
+      "schema": "categories_first",
+      "sam_tta": [
+        "h",
+        "v",
+        "t"
+      ],
+      "second_grounder": {
+        "qwen_base": "/opt/checkpoints/hf/Qwen3-VL-8B-Instruct",
+        "qwen_adapter": "artifacts/qwen8_hi_visual_v1_ep1",
+        "qwen_size": 1024,
+        "qwen_upscale": true,
+        "schema": "categories_first",
+        "max_new_tokens": 1024,
+        "unmerged_adapter": true
+      },
+      "sam_share_prompts": true,
+      "component_sam": true,
+      "component_threshold": 0.5,
+      "component_max_overlap": 0.05,
+      "component_skip_spatial": true,
+      "third_grounder": {
+        "qwen_base": "/opt/checkpoints/hf/Qwen3-VL-4B-Instruct",
+        "qwen_adapter": "artifacts/qwen4_categories_step500",
+        "qwen_size": 1024,
+        "qwen_upscale": true,
+        "max_new_tokens": 1024,
+        "schema": "categories_first"
+      },
+      "component_checkpoint": "artifacts/crop_dinov2_final.pt",
+      "component_prune_threshold": 0.001,
+      "sam_prior_checkpoint": "artifacts/prior_sam_ep1.pt"
+    },
+    "implicit": {
+      "qwen_base": "/opt/checkpoints/hf/Qwen3-VL-4B-Instruct",
+      "qwen_adapter": "artifacts/qwen4_all_v1_ep1",
+      "qwen_size": 1024,
+      "seg_checkpoint": "artifacts/seg_all_final.pt",
+      "seg_size": 768,
+      "batch": 4,
+      "use_sam": true,
+      "sam_weight": 0.75,
+      "threshold": 0.5,
+      "box_margin": -1,
+      "sam_checkpoint": "artifacts/sam_all_final.pt",
+      "max_new_tokens": 1024,
+      "qwen_upscale": true,
+      "schema": "categories_first",
+      "sam_tta": [
+        "h",
+        "v",
+        "t"
+      ],
+      "second_grounder": {
+        "qwen_base": "/opt/checkpoints/hf/Qwen3-VL-8B-Instruct",
+        "qwen_adapter": "artifacts/qwen8_all_v1_ep1",
+        "qwen_size": 1024,
+        "qwen_upscale": true,
+        "schema": "categories_first",
+        "max_new_tokens": 2048,
+        "unmerged_adapter": true
+      },
+      "sam_share_prompts": true,
+      "component_sam": true,
+      "component_threshold": 0.5,
+      "component_max_overlap": 0.05,
+      "component_skip_spatial": true,
+      "third_grounder": {
+        "qwen_base": "/opt/checkpoints/hf/Qwen3-VL-4B-Instruct",
+        "qwen_adapter": "artifacts/qwen4_early_all_v1_ep1",
+        "qwen_size": 1024,
+        "qwen_upscale": true,
+        "max_new_tokens": 1024,
+        "schema": "categories_first"
+      },
+      "component_checkpoint": "artifacts/crop_dinov2_all_final.pt",
+      "component_prune_threshold": 0.001,
+      "sam_prior_checkpoint": "artifacts/prior_sam_all_final.pt",
+      "query_kind_checkpoint": "artifacts/query_kind.joblib",
+      "tta": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "models": [
+    {"path":"weights/d2_st_lora_s2000.pt","crop":504,"stride":378,"tta":4,"weight":0.55},
+    {"path":"weights/d2_st_last4_s2000.pt","crop":504,"stride":378,"tta":4,"weight":0.25},
+    {"path":"weights/d2_st_lora_s2000.pt","crop":756,"stride":504,"tta":2,"weight":0.20}
+  ]
+}

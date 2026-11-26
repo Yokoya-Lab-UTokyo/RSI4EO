@@ -1,0 +1,85 @@
+{
+ "note": "Parts can run as separate one-GPU jobs sharing WORK; 'after' lists parts that must finish first. A last job with TRAIN_STAGES unset and all stages done only assembles OUT/main.",
+ "parts": {
+  "direct": {
+   "after": [],
+   "stages": [
+    "direct_c",
+    "balanced_f",
+    "balanced_k",
+    "direct_x",
+    "final_all_0_direct_x_best_eval"
+   ]
+  },
+  "storm": {
+   "after": [],
+   "stages": [
+    "motion_d",
+    "temporal_h",
+    "storm_r",
+    "storm_ag",
+    "final_all_7_storm_r_best_eval",
+    "final_all_4_storm_ag_best_eval"
+   ]
+  },
+  "motion": {
+   "after": [],
+   "stages": [
+    "motion_a"
+   ]
+  },
+  "advective": {
+   "after": [
+    "motion"
+   ],
+   "stages": [
+    "advective_i",
+    "advective_t",
+    "short_z",
+    "final_all_1_short_z_best_eval",
+    "final_all_6_advective_t_best_eval"
+   ]
+  },
+  "wide": {
+   "after": [
+    "motion"
+   ],
+   "stages": [
+    "aligned_g",
+    "attention_l",
+    "wide_aa",
+    "wide_ac",
+    "all_ac_early_0_wide_ac_20k_eval",
+    "long_y"
+   ]
+  },
+  "simvp": {
+   "after": [],
+   "stages": [
+    "simvp_smoke",
+    "simvp_o"
+   ]
+  },
+  "simvp_u": {
+   "after": [
+    "simvp"
+   ],
+   "stages": [
+    "simvp_u",
+    "heavy_ah",
+    "final_all_8_simvp_u_best_eval",
+    "final_all_5_heavy_ah_best_eval"
+   ]
+  },
+  "simvp_w": {
+   "after": [
+    "simvp"
+   ],
+   "stages": [
+    "wide_ab",
+    "wide_ae",
+    "final_all_3_wide_ae_best_eval"
+   ]
+  }
+ }
+}

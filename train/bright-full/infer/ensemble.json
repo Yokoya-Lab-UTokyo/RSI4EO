@@ -1,0 +1,85 @@
+{
+  "models": [
+    {
+      "path": "weights/checked_geo.pt",
+      "weight": 0.05942176621473067
+    },
+    {
+      "path": "weights/checked_geo_late.pt",
+      "weight": 0.05942176621473067
+    },
+    {
+      "path": "weights/checked_all4k.pt",
+      "weight": 0.07922902161964088
+    },
+    {
+      "path": "weights/checked_swin_all2k.pt",
+      "weight": 0.195
+    },
+    {
+      "path": "weights/checked_mamba8k.pt",
+      "weight": 0.18864052766581169,
+      "geo_strength": 1.0
+    },
+    {
+      "path": "weights/checked_dual4k.pt",
+      "weight": 0.11790032979113228
+    },
+    {
+      "path": "weights/checked_r101_dino2_2k.pt",
+      "weight": 0.08038658849395382,
+      "zero_optical": true
+    },
+    {
+      "path": "weights/checked_hybridswin2k.pt",
+      "weight": 0.22
+    },
+    {
+      "path": "weights/checked_damage_regions1500.pt",
+      "weight": 0.0,
+      "event_weights": {
+        "mexico-hurricane": 0.5,
+        "ukraine-conflict": 0.5,
+        "libya-flood": 0.5
+      }
+    }
+  ],
+  "size": 640,
+  "stride": 384,
+  "tta": 2,
+  "batch": 4,
+  "class_weights": [
+    1.3,
+    1.0,
+    1.0,
+    1.3
+  ],
+  "augment_batch": 16,
+  "object_pool": 0.5,
+  "object_max_area": 40000,
+  "roi": {
+    "path": "weights/checked_roi_radar1500_bn.pt",
+    "alpha": 0.3,
+    "class_weights": [
+      1,
+      0.4,
+      1.5
+    ],
+    "tta": 1,
+    "batch": 24,
+    "extra_models": [
+      {
+        "path": "weights/checked_roi_all3k.pt",
+        "alpha": 0.3,
+        "class_weights": [
+          1,
+          0.4,
+          1.5
+        ],
+        "tta": 1,
+        "batch": 32
+      }
+    ]
+  },
+  "prefix_cache": true
+}

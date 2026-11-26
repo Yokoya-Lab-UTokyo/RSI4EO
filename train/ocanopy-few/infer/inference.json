@@ -1,0 +1,57 @@
+{
+  "models": [
+    {
+      "type": "dino",
+      "path": "weights/final_orientation.pt",
+      "weight": 0.13125,
+      "window": 384
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_context.pt",
+      "weight": 0.075
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_up3.pt",
+      "weight": 0.125,
+      "window": 256
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_semi_v4.pt",
+      "weight": 0.2,
+      "window": 384
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_semi_v4.pt",
+      "weight": 0.2125,
+      "window": 672,
+      "rope_scale": 1.75
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_semi_v3nir.pt",
+      "weight": 0.1,
+      "window": 384
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_semi_v3nir.pt",
+      "weight": 0.05625,
+      "window": 672,
+      "rope_scale": 1.75
+    },
+    {
+      "type": "dino",
+      "path": "weights/final_up4.pt",
+      "weight": 0.1,
+      "window": 192
+    }
+  ],
+  "tta": [
+    0
+  ],
+  "batch": 4
+}

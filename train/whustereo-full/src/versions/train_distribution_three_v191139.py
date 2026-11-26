@@ -1,0 +1,93 @@
+import os,argparse,json,time,math,random
+from pathlib import Path
+import numpy as np,torch
+import torch.nn.functional as F
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader,DistributedSampler
+from refinement_distribution import DistributionRefiner as FusionRefiner
+from refinement_data import RefinePairs
+
+def loss_fn(out,g):
+ p=out['pred'];logits=out['logits'];base=out['base']
+ valid=(g>=-128)&(g<64);target=torch.where(valid,g,torch.zeros_like(g));err=(p-target).abs()
+ loss=(F.smooth_l1_loss(p,target,beta=1.,reduction='none').clamp_max(20)*valid).sum()/valid.sum().clamp_min(1)
+ for dim in (-1,-2):
+  pd=p.diff(dim=dim);gd=target.diff(dim=dim)
+  if dim==-1:mask=valid[...,:-1]&valid[...,1:]
+  else:mask=valid[...,:-1,:]&valid[...,1:,:]
+  loss+=.05*((pd-gd).abs().clamp_max(5)*mask).sum()/mask.sum().clamp_min(1)
+ residual=(target-base.detach()).clamp(-16,16)+16
+ lo=residual.floor().long();hi=(lo+1).clamp_max(32);fraction=residual-lo
+ lp=logits.log_softmax(1);ce=-(1-fraction)*lp.gather(1,lo)-fraction*lp.gather(1,hi)
+ loss=.35*loss+.7*(ce*valid).sum()/valid.sum().clamp_min(1)
+ err=(out['d1pred']-target).abs()
+ return loss,((err>3)&valid).sum()/valid.sum().clamp_min(1),(err*valid).sum()/valid.sum().clamp_min(1)
+
+@torch.inference_mode()
+def validate(model,loader,device):
+ model.eval();s=torch.zeros(4,device=device,dtype=torch.float64)
+ for batch in loader:
+  batch=[x.to(device,non_blocking=True) for x in batch];g=batch[-1];ok=(g>=-128)&(g<64)
+  with torch.autocast('cuda',dtype=torch.bfloat16):p=model(*batch[:-1])
+  er=(p-g).abs();base=(batch[3].mean(1,keepdim=True)-g).abs()
+  s+=torch.stack([ok.sum(),((er>3)&ok).sum(),(er*ok).sum(),((base>3)&ok).sum()])
+ if dist.is_initialized():dist.all_reduce(s)
+ return dict(score=(1-s[1]/s[0]).item(),epe=(s[2]/s[0]).item(),base_score=(1-s[3]/s[0]).item())
+
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--teachers',nargs='+',default=['/app/refine_teachers/base','/app/refine_teachers/aligned']);ap.add_argument('--physical',default='/app/aligned_base')
+ ap.add_argument('--norm',choices=['batch','pixel'],default='batch');ap.add_argument('--steps',type=int,default=6000);ap.add_argument('--batch',type=int,default=4);ap.add_argument('--crop',nargs=2,type=int,default=[384,512]);ap.add_argument('--lr',type=float,default=.0005);ap.add_argument('--out',default='weights/refinement.pt');ap.add_argument('--seed',type=int,default=718);ap.add_argument('--val-every',type=int,default=500);ap.add_argument('--all-data',action='store_true');ap.add_argument('--resume');ap.add_argument('--max-seconds',type=int,default=13500);args=ap.parse_args()
+ rank=int(os.environ.get('RANK',0));local=int(os.environ.get('LOCAL_RANK',0));world=int(os.environ.get('WORLD_SIZE',1));torch.set_num_threads(3);torch.cuda.set_device(local);device=torch.device('cuda',local)
+ if world>1:dist.init_process_group('nccl')
+ torch.manual_seed(args.seed+rank);np.random.seed(args.seed+rank);random.seed(args.seed+rank);torch.backends.cudnn.benchmark=True;torch.backends.cuda.matmul.allow_tf32=True;torch.backends.cudnn.allow_tf32=True
+ valids=json.load(open('local_val.json'));ids=sorted(p.stem for p in Path('/app/data/train/labels').glob('*.tif'));trainids=ids if args.all_data else [i for i in ids if i not in valids]
+ ds=RefinePairs(trainids,args.teachers,args.physical,tuple(args.crop));sampler=DistributedSampler(ds,seed=args.seed) if world>1 else None
+ loader=DataLoader(ds,batch_size=args.batch,sampler=sampler,shuffle=sampler is None,num_workers=4,pin_memory=True,drop_last=True,persistent_workers=True)
+ vl=DataLoader(RefinePairs(valids[rank::world],args.teachers,args.physical,augment=False),batch_size=1,num_workers=2,pin_memory=True)
+ raw=FusionRefiner(len(args.teachers),args.norm).to(device)
+ if args.resume:
+  source=torch.load(args.resume,map_location='cpu',weights_only=False);old=source['model'];state=raw.state_dict()
+  for key,value in old.items():
+   if key in state and value.shape==state[key].shape:state[key]=value
+  if source['config']['teachers']==2 and len(args.teachers)==3:
+   key='enc0.0.0.weight';state[key].zero_();state[key][:,:6]=old[key][:,:6];state[key][:,7]=old[key][:,6]
+  raw.load_state_dict(state)
+ model=DDP(raw,device_ids=[local]) if world>1 else raw
+ opt=torch.optim.AdamW(raw.parameters(),lr=args.lr,weight_decay=1e-4)
+ start=time.time();step=0;epoch=0;best=0.;records=[]
+ def save(path):
+  tmp=str(path)+'.tmp';torch.save({'model':raw.state_dict(),'config':raw.config,'kind':'distribution','step':step,'args':vars(args)},tmp);os.replace(tmp,path)
+ if rank==0:print(json.dumps({'start':vars(args),'parameters':sum(p.numel() for p in raw.parameters())}),flush=True)
+ while step<args.steps:
+  if sampler:sampler.set_epoch(epoch)
+  model.train()
+  for batch in loader:
+   if step>=args.steps:break
+   batch=[x.to(device,non_blocking=True) for x in batch];g=batch[-1]
+   lr=args.lr*(.05+.95*.5*(1+math.cos(math.pi*step/args.steps)))*min(1,(step+1)/100)
+   for group in opt.param_groups:group['lr']=lr
+   opt.zero_grad(set_to_none=True)
+   with torch.autocast('cuda',dtype=torch.bfloat16):p=model(*batch[:-1])
+   loss,d1,epe=loss_fn(p,g);loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),5.);opt.step();step+=1;records.append([loss.item(),d1.item(),epe.item()])
+   if step%25==0:
+    if rank==0:
+     av=np.mean(records,0);print(json.dumps({'step':step,'loss':float(av[0]),'d1':float(av[1]),'epe':float(av[2]),'seconds':round(time.time()-start,1)}),flush=True)
+    records=[]
+   if step%250==0:
+    if rank==0:save(args.out)
+    if world>1:dist.barrier()
+   if args.val_every and step%args.val_every==0:
+    result=validate(raw,vl,device)
+    if rank==0:
+     print(json.dumps({'step':step,'validation':result,'seconds':round(time.time()-start,1)}),flush=True)
+     if result['score']>best:best=result['score'];save(args.out.replace('.pt','_best.pt'))
+    model.train()
+   if step%25==0:
+    stop=torch.tensor(int(time.time()-start>args.max_seconds),device=device)
+    if world>1:dist.all_reduce(stop,op=dist.ReduceOp.MAX)
+    if stop.item():step=args.steps;break
+  epoch+=1
+ if rank==0:save(args.out);print('TRAINING COMPLETE',step,round(time.time()-start,1),flush=True)
+ if world>1:dist.destroy_process_group()
+if __name__=='__main__':main()

@@ -1,0 +1,313 @@
+{
+  "detectors": [
+    {
+      "config": "weights/grown_r101_full/config.yaml",
+      "weights": "weights/grown_r101_full/ema.pth",
+      "sizes": [
+        800,
+        1024,
+        1280
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "weight": 0.25
+    },
+    {
+      "config": "weights/r101_full/config.yaml",
+      "weights": "weights/r101_full/ema.pth",
+      "sizes": [
+        800,
+        1024,
+        1280
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "weight": 0.25
+    },
+    {
+      "config": "weights/sat_detector_fixed/config.yaml",
+      "weights": "weights/sat_detector_fixed/ema.pth",
+      "sizes": [
+        800,
+        1024,
+        1280
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "weight": 0.25
+    },
+    {
+      "config": "weights/dinov2_detector_full/config.yaml",
+      "weights": "weights/dinov2_detector_full/ema.pth",
+      "sizes": [
+        800,
+        1024,
+        1280
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "weight": 0.25
+    },
+    {
+      "config": "weights/r50_micro_full/config.yaml",
+      "weights": "weights/r50_micro_full/ema.pth",
+      "sizes": [
+        1024
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "tile_size": 384,
+      "tile_overlap": 128,
+      "weight": 0.375
+    },
+    {
+      "config": "weights/dinov2_tiled_full/config.yaml",
+      "weights": "weights/dinov2_tiled_full/ema.pth",
+      "sizes": [
+        1024
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "tile_size": 512,
+      "tile_overlap": 128,
+      "weight": 0.1875
+    },
+    {
+      "config": "weights/sat_micro_full/config.yaml",
+      "weights": "weights/sat_micro_full/ema_004000.pth",
+      "sizes": [
+        1024
+      ],
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "tile_size": 384,
+      "tile_overlap": 128,
+      "weight": 0.1875
+    }
+  ],
+  "refiners": [
+    {
+      "weights": "weights/refiner_dinov2_context_full/ema.pth",
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "shift": [
+        -0.5,
+        -0.5
+      ],
+      "size": 256,
+      "min_side": 96,
+      "dino": true,
+      "dino_kind": "dinov2",
+      "weight": 2
+    },
+    {
+      "weights": "weights/refiner_r50_context_full/ema.pth",
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "shift": [
+        -0.5,
+        -0.5
+      ],
+      "size": 256,
+      "min_side": 96,
+      "encoder": "resnet50",
+      "detail": true,
+      "weight": 1
+    },
+    {
+      "weights": "weights/refiner_r101_context_full/ema.pth",
+      "views": [
+        [
+          0,
+          false
+        ],
+        [
+          1,
+          false
+        ],
+        [
+          2,
+          false
+        ],
+        [
+          3,
+          false
+        ]
+      ],
+      "shift": [
+        -0.5,
+        -0.5
+      ],
+      "size": 256,
+      "min_side": 96,
+      "encoder": "resnet101",
+      "detail": true,
+      "weight": 1
+    }
+  ],
+  "refiner_mix": 1.0,
+  "quality_power": 0.5,
+  "mask_threshold": 0.55,
+  "certainty_power": 2.0,
+  "mask_alternatives": {
+    "thresholds": [
+      0.2,
+      0.85
+    ],
+    "score_scale": 0.05,
+    "min_score": 0.05
+  },
+  "pixel_refiner": {
+    "weights": "weights/pixel_raw_context_full/ema.pth",
+    "window": 128,
+    "raw_input": true,
+    "mix": 0.5,
+    "keep_base_certainty": true,
+    "original_alternatives": true
+  },
+  "skip_detector_masks": true
+}

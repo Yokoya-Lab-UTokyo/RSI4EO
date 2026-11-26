@@ -1,0 +1,117 @@
+"""Fixed-weight, independent stereo-pair inference for evaluation."""
+import os,sys,json,time,argparse
+from pathlib import Path
+import numpy as np
+import tifffile
+import torch
+import torch.nn.functional as F
+import torch.multiprocessing as mp
+from stereo import Stereo
+
+def read(path):
+    x=tifffile.imread(path).astype(np.float32)
+    x=np.clip((x-x.mean())/max(float(x.std()),1e-6),-6,6)
+    return torch.from_numpy(x)[None,None]
+
+def load_model(spec,device):
+    ck=torch.load(spec['weights'],map_location='cpu',weights_only=False)
+    if ck.get('kind')=='finetune':
+        from stereo_finetune import StereoFine
+        net=StereoFine(**ck['config'],pretrained=False)
+    elif ck.get('kind')=='aligned':
+        from stereo_aligned import StereoAligned
+        net=StereoAligned(**ck['config'],pretrained=False)
+    elif ck.get('kind')=='dino':
+        from stereo_dino import StereoDino
+        net=StereoDino(**ck['config'],pretrained=False)
+    else:net=Stereo(**ck['config'],pretrained=False)
+    net.load_state_dict(ck['ema'] if spec.get('ema',False) and 'ema' in ck else ck['model'])
+    net.temperature=spec.get('temperature',1.);net.regression_radius=spec.get('regression_radius',0)
+    return net.to(device).eval()
+
+@torch.inference_mode()
+def predict(net,l,r,scale=1.,flip=False):
+    h,w=l.shape[-2:]
+    if hasattr(net,'set_disparity_scale'):net.set_disparity_scale(scale)
+    if scale!=1:
+        nh,nw=round(h*scale),round(w*scale)
+        l=F.interpolate(l,size=(nh,nw),mode='bilinear',align_corners=False)
+        r=F.interpolate(r,size=(nh,nw),mode='bilinear',align_corners=False)
+    else:nh,nw=h,w
+    if flip:l=l.flip(-2);r=r.flip(-2)
+    ph=(-nh)%32;pw=(-nw)%32
+    l=F.pad(l,(0,pw,0,ph),mode='replicate');r=F.pad(r,(0,pw,0,ph),mode='replicate')
+    with torch.autocast('cuda',dtype=torch.bfloat16):p=net(l,r)
+    p=p.float()[...,:nh,:nw]
+    if flip:p=p.flip(-2)
+    if scale!=1:p=F.interpolate(p,size=(h,w),mode='bilinear',align_corners=False)*(w/nw)
+    return p
+
+@torch.inference_mode()
+def worker(rank,world,args,config,ids):
+    torch.set_num_threads(4);torch.cuda.set_device(rank)
+    torch.backends.cudnn.benchmark=True;torch.backends.cuda.matmul.allow_tf32=True;torch.backends.cudnn.allow_tf32=True
+    device=torch.device('cuda',rank)
+    models=[load_model(spec,device) for spec in config['models']]
+    per_calibrators=[];shared_encoder=None
+    if any(s.get('calibration') for s in config['models']):
+        from calibration import Calibration,dino_stats,pair_stats
+        from dino_features import DinoFeatures
+        shared_encoder=DinoFeatures().to(device).eval()
+        for spec in config['models']:
+            if spec.get('calibration'):
+                ck=torch.load(spec['calibration'],map_location='cpu',weights_only=False)
+                cal=Calibration(**ck['config']).to(device).eval();cal.load_state_dict(ck['model']);per_calibrators.append(cal)
+            else:per_calibrators.append(None)
+    calibrator=None
+    if config.get('calibration'):
+        from calibration import Calibrator
+        calibrator=Calibrator(config['calibration'],device)
+    root=Path(args.input);out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
+    started=time.time()
+    for k,name in enumerate(ids[rank::world]):
+        l=read(root/'left'/f'{name}.tif').to(device);r=read(root/'right'/f'{name}.tif').to(device)
+        result=None;total=0.
+        if shared_encoder is not None:
+            df=shared_encoder(l).to(torch.float16);ds=dino_stats(df[0].float().cpu().numpy())
+            lr=tifffile.imread(root/'left'/f'{name}.tif').astype(np.float32);rr=tifffile.imread(root/'right'/f'{name}.tif').astype(np.float32)
+        for model_index,(net,spec) in enumerate(zip(models,config['models'])):
+            scales=spec.get('scales',[1.]);flips=[False,True] if spec.get('vflip',False) else [False]
+            model_pred=None
+            for scale in scales:
+                for flip in flips:
+                    p=predict(net,l,r,scale,flip)
+                    model_pred=p if model_pred is None else model_pred+p
+            model_pred=model_pred/(len(scales)*len(flips))
+            if shared_encoder is not None and per_calibrators[model_index] is not None:
+                vec=np.concatenate([ds,pair_stats(model_pred[0,0].cpu().numpy(),lr,rr)])
+                bias=per_calibrators[model_index](torch.from_numpy(vec)[None].to(device)).reshape(1,1,1,1)
+                model_pred=model_pred+bias
+            mw=spec.get('weight',1.);result=model_pred*mw if result is None else result+model_pred*mw;total+=mw
+        pred=(result/total)[0,0].cpu().numpy().astype(np.float32)
+        if calibrator is not None:
+            left_raw=tifffile.imread(root/'left'/f'{name}.tif').astype(np.float32)
+            right_raw=tifffile.imread(root/'right'/f'{name}.tif').astype(np.float32)
+            pred,correction=calibrator(pred,l,left_raw,right_raw)
+        if not np.isfinite(pred).all():raise RuntimeError('Non-finite network output')
+        tifffile.imwrite(out/f'{name}.tif',pred)
+        if k%10==0:print(f'GPU {rank}: {k+1}/{len(ids[rank::world])} pairs, {time.time()-started:.1f}s',flush=True)
+    print(f'GPU {rank}: finished {len(ids[rank::world])} pairs in {time.time()-started:.1f}s',flush=True)
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--input',required=True);ap.add_argument('--output',required=True)
+    ap.add_argument('--config',default='inference.json');ap.add_argument('--ids');ap.add_argument('--gpus',type=int,default=4)
+    args=ap.parse_args()
+    config=json.load(open(args.config));ids=sorted(p.stem for p in (Path(args.input)/'left').glob('*.tif'))
+    if args.ids:
+        use=set(json.load(open(args.ids)));ids=[i for i in ids if i in use]
+    n=min(args.gpus,torch.cuda.device_count(),max(1,len(ids)))
+    if n<1:raise RuntimeError('CUDA GPU required')
+    worker_fn=worker
+    if config.get('refiner'):
+        from infer_refined import worker as refined_worker
+        worker_fn=refined_worker
+    if n==1:worker_fn(0,1,args,config,ids)
+    else:mp.spawn(worker_fn,args=(n,args,config,ids),nprocs=n,join=True)
+
+if __name__=='__main__':main()

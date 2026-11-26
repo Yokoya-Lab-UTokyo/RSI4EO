@@ -1,0 +1,1 @@
+{"models": [{"weights": "weights/teacher_aligned_v2.pt", "vflip": true, "regression_radius": 2}]}

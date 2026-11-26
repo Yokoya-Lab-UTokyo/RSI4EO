@@ -1,0 +1,179 @@
+{
+  "mode": "zoom",
+  "overview_size": 2048,
+  "answer_size": 1280,
+  "crop_size": 1536,
+  "examples": 8,
+  "prompt_style": "precise",
+  "normalize": false,
+  "batch_size": 8,
+  "max_new_tokens": 32,
+  "crop_min_side": 768,
+  "routes": {
+    "scene": {
+      "mode": "direct",
+      "overview_size": 1024,
+      "plain_prompt": true,
+      "examples": 0,
+      "visual_examples": 0,
+      "max_new_tokens": 16
+    },
+    "season": {
+      "mode": "direct",
+      "overview_size": 1024,
+      "plain_prompt": true,
+      "examples": 0,
+      "visual_examples": 0,
+      "max_new_tokens": 16
+    },
+    "open": {
+      "mode": "ensemble",
+      "members": [
+        {
+          "mode": "zoom",
+          "overview_size": 3072,
+          "answer_size": 1536,
+          "crop_size": 1536,
+          "examples": 6,
+          "batch_size": 4,
+          "max_new_tokens": 32
+        },
+        {
+          "mode": "zoom",
+          "overview_size": 2048,
+          "answer_size": 1024,
+          "crop_size": 1280,
+          "examples": 3,
+          "visual_retrieval": true,
+          "visual_examples": 3,
+          "example_size": 384,
+          "batch_size": 4,
+          "max_new_tokens": 32
+        },
+        {
+          "mode": "zoom",
+          "overview_size": 2048,
+          "answer_size": 1536,
+          "crop_size": 1536,
+          "examples": 6,
+          "reasoning": true,
+          "locate_reasoning": true,
+          "batch_size": 4,
+          "max_new_tokens": 224
+        }
+      ],
+      "combine": "judge",
+      "judge_open_only": true,
+      "examples": 8,
+      "prompt_style": "precise",
+      "reasoning": true,
+      "max_new_tokens": 224,
+      "judge_size": 2048,
+      "judge_crop_size": 1280
+    },
+    "color": {
+      "mode": "ensemble",
+      "members": [
+        {
+          "mode": "zoom",
+          "overview_size": 3072,
+          "answer_size": 1536,
+          "crop_size": 1536,
+          "examples": 6,
+          "batch_size": 4,
+          "max_new_tokens": 32
+        },
+        {
+          "mode": "zoom",
+          "overview_size": 2048,
+          "answer_size": 1024,
+          "crop_size": 1280,
+          "examples": 3,
+          "visual_retrieval": true,
+          "visual_examples": 3,
+          "example_size": 384,
+          "batch_size": 4,
+          "max_new_tokens": 32
+        },
+        {
+          "mode": "zoom",
+          "overview_size": 2048,
+          "answer_size": 1536,
+          "crop_size": 1536,
+          "examples": 6,
+          "reasoning": true,
+          "locate_reasoning": true,
+          "batch_size": 4,
+          "max_new_tokens": 224
+        }
+      ],
+      "combine": "judge",
+      "judge_open_only": true,
+      "examples": 8,
+      "prompt_style": "precise",
+      "reasoning": true,
+      "max_new_tokens": 224,
+      "judge_size": 2048,
+      "judge_crop_size": 1280
+    },
+    "count": {
+      "mode": "ensemble",
+      "members": [
+        {
+          "mode": "zoom",
+          "overview_size": 3072,
+          "answer_size": 1536,
+          "crop_size": 1536,
+          "examples": 6,
+          "batch_size": 4,
+          "max_new_tokens": 32
+        },
+        {
+          "mode": "zoom",
+          "overview_size": 2048,
+          "answer_size": 1024,
+          "crop_size": 1280,
+          "examples": 3,
+          "visual_retrieval": true,
+          "visual_examples": 3,
+          "example_size": 384,
+          "batch_size": 4,
+          "max_new_tokens": 32
+        },
+        {
+          "mode": "zoom",
+          "overview_size": 2048,
+          "answer_size": 1536,
+          "crop_size": 1536,
+          "examples": 6,
+          "reasoning": true,
+          "locate_reasoning": true,
+          "batch_size": 4,
+          "max_new_tokens": 224
+        }
+      ],
+      "combine": "judge",
+      "judge_open_only": true,
+      "examples": 8,
+      "prompt_style": "precise",
+      "reasoning": true,
+      "max_new_tokens": 224,
+      "judge_size": 2048,
+      "judge_crop_size": 1280
+    },
+    "local_count": {
+      "mode": "zoom",
+      "overview_size": 2048,
+      "answer_size": 1280,
+      "crop_size": 1536,
+      "examples": 8,
+      "prompt_style": "precise",
+      "normalize": false,
+      "batch_size": 4,
+      "max_new_tokens": 32,
+      "crop_min_side": 768
+    }
+  },
+  "initial_baseline": true,
+  "route_batches": true
+}

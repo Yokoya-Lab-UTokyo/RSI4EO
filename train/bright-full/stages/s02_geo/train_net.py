@@ -1,0 +1,126 @@
+import os,sys,time,json,math,copy,argparse,random
+from pathlib import Path
+import numpy as np
+import torch
+from torch import nn
+import torch.nn.functional as F
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader,DistributedSampler
+from net import BrightNet
+import vrank
+from dataset import Crops,Holdout
+
+def dice_loss(p,y):
+    t=F.one_hot(y,4).permute(0,3,1,2).float()
+    inter=(p*t).sum((0,2,3));den=(p+t).sum((0,2,3))
+    return (1-(2*inter+1)/(den+1)).mean()
+
+def objective(out,y):
+    logits,loc,aux=out
+    w=torch.tensor([.6,1.,2.,2.],device=y.device)
+    ce=F.cross_entropy(logits.float(),y,weight=w)
+    dl=dice_loss(logits.float().softmax(1),y)
+    target=(y>0).float().unsqueeze(1)
+    bl=F.binary_cross_entropy_with_logits(loc.float(),target,pos_weight=torch.tensor(2.,device=y.device))
+    lp=loc.float().sigmoid();ld=1-(2*(lp*target).sum()+1)/(lp.sum()+target.sum()+1)
+    al=F.cross_entropy(aux.float(),y,weight=w)
+    return ce+.8*dl+.2*bl+.15*ld+.2*al
+
+@torch.no_grad()
+def validate(model,loader,device,world):
+    model.eval();cm=torch.zeros((4,4),dtype=torch.float64,device=device)
+    for x,y,e in loader:
+        x=x.to(device,non_blocking=True,memory_format=torch.channels_last);y=y.to(device,non_blocking=True);e=e.to(device)
+        with torch.autocast('cuda',dtype=torch.bfloat16):p=model(x,e).argmax(1)
+        cm+=torch.bincount(4*y.reshape(-1)+p.reshape(-1),minlength=16).reshape(4,4)
+    if world>1:dist.all_reduce(cm)
+    iou=cm.diag()/(cm.sum(0)+cm.sum(1)-cm.diag()).clamp_min(1)
+    return iou.cpu().tolist(),cm.cpu().tolist()
+
+def save(model,path,args,step,score=None):
+    # Atomic writes ensure an interrupted training run cannot damage a working model.
+    tmp=str(path)+'.tmp'
+    torch.save({'model':model.state_dict(),'config':model.config,'step':step,'args':vars(args),'score':score},tmp)
+    os.replace(tmp,path)
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--out',default='dino_a');ap.add_argument('--steps',type=int,default=8000);ap.add_argument('--batch',type=int,default=8)
+    ap.add_argument('--crop',type=int,default=512);ap.add_argument('--workers',type=int,default=6);ap.add_argument('--lr',type=float,default=.0007)
+    ap.add_argument('--dino',type=int,default=1);ap.add_argument('--kind',default='r34');ap.add_argument('--train-dino',type=int,default=6)
+    ap.add_argument('--all-data',action='store_true');ap.add_argument('--resume');ap.add_argument('--seed',type=int,default=42)
+    ap.add_argument('--val-every',type=int,default=1000);ap.add_argument('--max-seconds',type=int,default=13500)
+    ap.add_argument('--compile',action='store_true');ap.add_argument('--meta',default='train_meta.json')
+    ap.add_argument('--geo',action='store_true');ap.add_argument('--init',help='Transfer compatible weights without requiring identical architecture')
+    args=ap.parse_args()
+    rank=int(os.getenv('RANK','0'));local=int(os.getenv('LOCAL_RANK','0'));world=int(os.getenv('WORLD_SIZE','1'))
+    torch.set_num_threads(4);torch.cuda.set_device(local);device=torch.device('cuda',local)
+    if world>1:dist.init_process_group('nccl',device_id=device)
+    random.seed(args.seed+rank);np.random.seed(args.seed+rank);torch.manual_seed(args.seed+rank)
+    vrank.configure_determinism();torch.backends.cuda.matmul.allow_tf32=True
+    model=BrightNet(dino=bool(args.dino),kind=args.kind,train_dino=args.train_dino,pretrained=not bool(args.resume or args.init),geo=args.geo).to(device,memory_format=torch.channels_last)
+    if args.resume:
+        ck=torch.load(args.resume,map_location='cpu',weights_only=False);model.load_state_dict(ck['model']);del ck
+    if args.init:
+        ck=torch.load(args.init,map_location='cpu',weights_only=False)
+        missing=model.load_state_dict(ck['model'],strict=False)
+        if rank==0:print('Transfer:',missing,flush=True)
+        del ck
+    ema=copy.deepcopy(model).eval()
+    for p in ema.parameters():p.requires_grad=False
+    groups=[[],[],[]]
+    for n,p in model.named_parameters():
+        if p.requires_grad:groups[0 if n.startswith('dino.') else 1 if n.startswith(('opt.','sar.')) else 2].append(p)
+    optim=torch.optim.AdamW([{'params':groups[0],'lr':args.lr*.03},{'params':groups[1],'lr':args.lr*.3},{'params':groups[2],'lr':args.lr}],weight_decay=.01,fused=True)
+    if args.compile:model=torch.compile(model)
+    raw=model._orig_mod if args.compile else model
+    if world>1:model=DDP(model,device_ids=[local],broadcast_buffers=False,gradient_as_bucket_view=True)
+    train=Crops(args.meta,crop=args.crop,length=args.steps*args.batch*vrank.WORLD,all_data=args.all_data,seed=args.seed*10000000,geo=args.geo)
+    loader=DataLoader(train,batch_sampler=vrank.RankBatchSampler(len(train),args.batch,vrank.WORLD),**vrank.loader_kwargs())
+    val=DataLoader(Holdout(args.meta,rank,world,geo=args.geo),batch_size=args.batch,num_workers=3,pin_memory=True)
+    path=Path('weights');path.mkdir(exist_ok=True)
+    log=Path('logs')/(args.out+'.jsonl');best=-1;started=time.time();model.train()
+    eparams=dict(ema.named_parameters());mparams=dict(raw.named_parameters())
+    update_names=[n for n,p in mparams.items() if p.requires_grad]
+    es=[eparams[n] for n in update_names];ms=[mparams[n] for n in update_names]
+    if rank==0:print(json.dumps({'start':vars(args),'trainable':sum(p.numel() for p in raw.parameters() if p.requires_grad),'total':sum(p.numel() for p in raw.parameters())}),flush=True)
+    ranks=vrank.Ranks(raw,args.seed,device)
+    for step,batches in enumerate(vrank.grouped(loader),1):
+        rate=min(1.,step/150)*(.08+.92*.5*(1+math.cos(math.pi*step/args.steps)))
+        for g,mult in zip(optim.param_groups,[.03,.3,1.]):g['lr']=args.lr*mult*rate
+        optim.zero_grad(set_to_none=True)
+        def compute(x,y,e):
+            x=x.to(device,non_blocking=True,memory_format=torch.channels_last);y=y.to(device,non_blocking=True);e=e.to(device,non_blocking=True)
+            with torch.autocast('cuda',dtype=torch.bfloat16):loss=objective(model(x,e,aux=True),y)
+            return loss
+        loss=ranks.step(batches,compute,two_pass=bool(getattr(args,"global_dice",False)))
+        nn.utils.clip_grad_norm_(raw.parameters(),5.);optim.step()
+        with torch.no_grad():
+            decay=min(.998,(1+step)/(10+step))
+            torch._foreach_lerp_(es,ms,1-decay)
+            for eb,mb in zip(ema.buffers(),raw.buffers()):eb.copy_(mb)
+        if step%25==0 or step==1:
+            if rank==0:
+                entry={'step':step,'loss':round(loss.item(),5),'lr':round(optim.param_groups[-1]['lr'],7),'elapsed':round(time.time()-started,1)}
+                print(json.dumps(entry),flush=True)
+                with open(log,'a') as f:f.write(json.dumps(entry)+'\n')
+        if step%args.val_every==0 or step==args.steps:
+            iou,cm=validate(ema,val,device,world);score=float(np.mean(iou))
+            if rank==0:
+                entry={'step':step,'miou':score,'iou':iou,'confusion':cm,'elapsed':round(time.time()-started,1)}
+                print(json.dumps(entry),flush=True)
+                with open(log,'a') as f:f.write(json.dumps(entry)+'\n')
+                save(ema,path/(args.out+'_last.pt'),args,step,score)
+                if score>best:best=score;save(ema,path/(args.out+'_best.pt'),args,step,score)
+            model.train()
+        elif step%500==0 and rank==0:save(ema,path/(args.out+'_last.pt'),args,step)
+        if vrank.after_step(step,path,args.out):break
+        # An orderly exit saves weights before the outer 4-hour timeout.
+        if vrank.time_up(started,args.max_seconds):
+            if rank==0:save(ema,path/(args.out+'_last.pt'),args,step)
+            break
+    if rank==0:save(raw,path/(args.out+'_raw.pt'),args,step)
+    if world>1:dist.destroy_process_group()
+
+if __name__=='__main__':main()

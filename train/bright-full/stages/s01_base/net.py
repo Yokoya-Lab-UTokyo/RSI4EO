@@ -1,0 +1,100 @@
+"""Optical/SAR multiscale network with an optional satellite DINOv3 branch."""
+import torch
+from torch import nn
+import torch.nn.functional as F
+from torchvision.models import resnet34,resnet50
+
+CKPT='/opt/checkpoints/torch/hub/checkpoints/'
+
+def resize(x,size): return F.interpolate(x,size=size,mode='bilinear',align_corners=False)
+
+class Conv(nn.Sequential):
+    def __init__(self,ci,co,k=3):
+        super().__init__(nn.Conv2d(ci,co,k,padding=k//2,bias=False),nn.BatchNorm2d(co),nn.SiLU(inplace=True))
+
+class ResBlock(nn.Module):
+    def __init__(self,ci,co):
+        super().__init__(); self.a=Conv(ci,co); self.b=nn.Sequential(nn.Conv2d(co,co,3,padding=1,bias=False),nn.BatchNorm2d(co)); self.skip=nn.Conv2d(ci,co,1,bias=False) if ci!=co else nn.Identity()
+    def forward(self,x):return F.silu(self.b(self.a(x))+self.skip(x),inplace=True)
+
+class Encoder(nn.Module):
+    def __init__(self,kind='r34',pretrained=True):
+        super().__init__()
+        n=resnet34(weights=None) if kind=='r34' else resnet50(weights=None)
+        if pretrained:n.load_state_dict(torch.load(CKPT+('resnet34-b627a593.pth' if kind=='r34' else 'resnet50-11ad3fa6.pth'),map_location='cpu',weights_only=True))
+        self.stem=nn.Sequential(n.conv1,n.bn1,n.relu);self.pool=n.maxpool
+        self.stages=nn.ModuleList([n.layer1,n.layer2,n.layer3,n.layer4])
+        self.channels=[64,64,128,256,512] if kind=='r34' else [64,256,512,1024,2048]
+    def forward(self,x):
+        x=self.stem(x);f=[x];x=self.pool(x)
+        for s in self.stages:x=s(x);f.append(x)
+        return f
+
+class BrightNet(nn.Module):
+    def __init__(self,dino=True,kind='r34',train_dino=6,pretrained=True,events=14):
+        super().__init__();self.config=dict(dino=dino,kind=kind,train_dino=train_dino,events=events)
+        self.opt=Encoder(kind,pretrained);self.sar=Encoder(kind,pretrained)
+        self.register_buffer('rgb_mean',torch.tensor([.485,.456,.406])[None,:,None,None])
+        self.register_buffer('rgb_std',torch.tensor([.229,.224,.225])[None,:,None,None])
+        self.register_buffer('sat_mean',torch.tensor([.430,.411,.296])[None,:,None,None])
+        self.register_buffer('sat_std',torch.tensor([.213,.156,.143])[None,:,None,None])
+        self.dino=None;extra=0
+        if dino:
+            from transformers import AutoModel,AutoConfig
+            path='/opt/checkpoints/hf/dinov3-vitl16-pretrain-sat493m'
+            if pretrained:self.dino=AutoModel.from_pretrained(path,local_files_only=True,attn_implementation='sdpa')
+            else:self.dino=AutoModel.from_config(AutoConfig.from_pretrained(path,local_files_only=True),attn_implementation='sdpa')
+            for p in self.dino.parameters():p.requires_grad=False
+            if train_dino:
+                for layer in list(self.dino.model.layer)[-train_dino:]:
+                    for p in layer.parameters():p.requires_grad=True
+                for p in self.dino.norm.parameters():p.requires_grad=True
+            self.dproj=Conv(2048,256,1);extra=256
+        c=self.opt.channels
+        self.event=nn.Embedding(events+1,64)
+        self.fuse=nn.ModuleList([Conv(2*ci+(extra if i>=3 else 0),co,1) for i,(ci,co) in enumerate(zip(c,[64,96,160,256,256]))])
+        self.event32=nn.Linear(64,256);self.event16=nn.Linear(64,256)
+        self.center=ResBlock(256,256)
+        self.up=nn.ModuleList([ResBlock(512,256),ResBlock(416,160),ResBlock(256,96),ResBlock(160,64)])
+        self.refine=nn.Sequential(Conv(64+4,32),Conv(32,32))
+        self.head=nn.Conv2d(32,4,1)
+        self.loc_low=Conv(c[1],64,1);self.loc_high=Conv(c[4]+extra,64,1)
+        self.loc_head=nn.Sequential(ResBlock(128,64),nn.Conv2d(64,1,1))
+        self.aux_head=nn.Conv2d(160,4,1)
+        self.event_class=nn.Linear(64,4)
+        nn.init.zeros_(self.event_class.weight);nn.init.zeros_(self.event_class.bias)
+
+    def forward(self,x,event=None,aux=False):
+        # Input is optical RGB and one calibrated SAR amplitude channel, in [0,1].
+        rgb=x[:,:3]; s=x[:,3:4]
+        opt=self.opt((rgb-self.rgb_mean)/self.rgb_std)
+        # Three SAR views: calibrated amplitude, log amplitude, and local contrast.
+        local=F.avg_pool2d(s,15,1,7)
+        sx=torch.cat([s,torch.log1p(9*s)/2.302585,(s-local)*1.5+.45],1)
+        sar=self.sar((sx-self.rgb_mean)/self.rgb_std)
+        df=None
+        if self.dino is not None:
+            result=self.dino(pixel_values=(rgb-self.sat_mean)/self.sat_std,output_hidden_states=True)
+            mid=F.layer_norm(result.hidden_states[12],(1024,))
+            feat=torch.cat([mid[:,5:],result.last_hidden_state[:,5:]],dim=-1)
+            feat=feat.transpose(1,2).reshape(x.shape[0],2048,x.shape[-2]//16,x.shape[-1]//16)
+            df=self.dproj(feat)
+        if event is None:event=torch.full((x.shape[0],),14,device=x.device,dtype=torch.long)
+        emb=self.event(event)
+        fs=[]
+        for i,(o,s,layer) in enumerate(zip(opt,sar,self.fuse)):
+            features=[o,s]
+            if df is not None and i>=3:features.append(resize(df,o.shape[-2:]))
+            fs.append(layer(torch.cat(features,1)))
+        fs[4]=fs[4]+self.event32(emb)[:,:,None,None]
+        fs[3]=fs[3]+self.event16(emb)[:,:,None,None]
+        y=self.center(fs[4]);aux_logits=None
+        for j,i in enumerate([3,2,1,0]):
+            y=self.up[j](torch.cat([resize(y,fs[i].shape[-2:]),fs[i]],1))
+            if i==2 and aux:aux_logits=self.aux_head(y)
+        y=self.refine(torch.cat([resize(y,x.shape[-2:]),x],1))
+        logits=self.head(y)+self.event_class(emb)[:,:,None,None]
+        if not aux:return logits
+        high=opt[4] if df is None else torch.cat([opt[4],resize(df,opt[4].shape[-2:])],1)
+        loc=self.loc_head(torch.cat([self.loc_low(opt[1]),resize(self.loc_high(high),opt[1].shape[-2:])],1))
+        return logits,resize(loc,x.shape[-2:]),resize(aux_logits,x.shape[-2:])

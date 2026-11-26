@@ -1,0 +1,44 @@
+{
+  "models": [
+    {
+      "path": "weights/semi_dinov2_v6_1000.pt",
+      "tta": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "scales": [
+        1.0
+      ],
+      "tile": 0
+    }
+  ],
+  "class_weights": [
+    1,
+    1.0,
+    1,
+    1
+  ],
+  "localizers": [
+    {
+      "path": "weights/localizer_v2_6000.pt",
+      "tta": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "localizer_weight": 1.0,
+  "min_area": 64,
+  "smooth_components": true,
+  "conditional_calibration": true,
+  "building_threshold": 0.55,
+  "refine_pseudo": true
+}

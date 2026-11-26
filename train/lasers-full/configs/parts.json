@@ -1,0 +1,163 @@
+{
+ "note": "Parts run as separate one-GPU jobs sharing WORK (TRAIN_STAGE=<part>); 'after' lists parts that must finish first; 'assemble' only builds OUT/main once every stage is done. 'hours' is the estimated single-GPU time of a part. 'stage_needs' lists, for every stage, the stages whose outputs it reads.",
+ "parts": {
+  "prep": {
+   "after": [],
+   "hours": 0.15,
+   "stages": [
+    "01_prepare",
+    "01b_repair_boxes"
+   ]
+  },
+  "seg": {
+   "after": [
+    "prep"
+   ],
+   "hours": 10.0,
+   "stages": [
+    "02_seg_v1",
+    "16_seg_all_v1"
+   ]
+  },
+  "sam": {
+   "after": [
+    "prep"
+   ],
+   "hours": 3.7,
+   "stages": [
+    "05_sam_v2",
+    "09_sam_full_v1",
+    "15_sam_all_v1"
+   ]
+  },
+  "qwen4": {
+   "after": [
+    "prep"
+   ],
+   "hours": 6.8,
+   "stages": [
+    "03_qwen_v1",
+    "04_qwen_v2",
+    "07_qwen4_hi_v1",
+    "10_qwen4_categories_v1",
+    "13_qwen4_all_v1",
+    "20_qwen4_early_all_v1"
+   ]
+  },
+  "qwen8": {
+   "after": [
+    "prep"
+   ],
+   "hours": 5.5,
+   "stages": [
+    "06_qwen8_v1",
+    "08_qwen8_v2",
+    "11_qwen8_hi_visual_v1",
+    "17_qwen8_all_v1"
+   ]
+  },
+  "crop": {
+   "after": [
+    "prep"
+   ],
+   "hours": 0.7,
+   "stages": [
+    "12_crop_dinov2_v1",
+    "14_crop_dinov2_all",
+    "21_query_kind"
+   ]
+  },
+  "prior": {
+   "after": [
+    "seg",
+    "sam"
+   ],
+   "hours": 0.75,
+   "stages": [
+    "18_prior_sam_v1",
+    "19_prior_sam_all_v1"
+   ]
+  },
+  "assemble": {
+   "after": [
+    "seg",
+    "sam",
+    "qwen4",
+    "qwen8",
+    "crop",
+    "prior"
+   ],
+   "hours": 0.2,
+   "stages": []
+  }
+ },
+ "stage_needs": {
+  "01_prepare": [],
+  "01b_repair_boxes": [
+   "01_prepare"
+  ],
+  "02_seg_v1": [
+   "01_prepare"
+  ],
+  "03_qwen_v1": [
+   "01b_repair_boxes"
+  ],
+  "04_qwen_v2": [
+   "03_qwen_v1"
+  ],
+  "05_sam_v2": [
+   "01b_repair_boxes"
+  ],
+  "06_qwen8_v1": [
+   "01b_repair_boxes"
+  ],
+  "07_qwen4_hi_v1": [
+   "04_qwen_v2"
+  ],
+  "08_qwen8_v2": [
+   "06_qwen8_v1"
+  ],
+  "09_sam_full_v1": [
+   "05_sam_v2"
+  ],
+  "10_qwen4_categories_v1": [
+   "07_qwen4_hi_v1"
+  ],
+  "11_qwen8_hi_visual_v1": [
+   "08_qwen8_v2"
+  ],
+  "12_crop_dinov2_v1": [
+   "01b_repair_boxes"
+  ],
+  "13_qwen4_all_v1": [
+   "10_qwen4_categories_v1"
+  ],
+  "14_crop_dinov2_all": [
+   "12_crop_dinov2_v1"
+  ],
+  "15_sam_all_v1": [
+   "09_sam_full_v1"
+  ],
+  "16_seg_all_v1": [
+   "02_seg_v1"
+  ],
+  "17_qwen8_all_v1": [
+   "11_qwen8_hi_visual_v1"
+  ],
+  "18_prior_sam_v1": [
+   "02_seg_v1",
+   "09_sam_full_v1"
+  ],
+  "19_prior_sam_all_v1": [
+   "15_sam_all_v1",
+   "16_seg_all_v1",
+   "18_prior_sam_v1"
+  ],
+  "20_qwen4_early_all_v1": [
+   "10_qwen4_categories_v1"
+  ],
+  "21_query_kind": [
+   "01b_repair_boxes"
+  ]
+ }
+}

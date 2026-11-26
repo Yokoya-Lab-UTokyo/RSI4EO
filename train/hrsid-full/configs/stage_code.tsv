@@ -1,0 +1,27 @@
+# Version of the training code used by each stage: module=version, file code_versions/<module>/<version>.py
+r50_split	train_d2=1313 d2_model=1313
+hard_train_raw	predict_d2=1340 d2_model=1326 dino_backbone=1326
+r50_full	train_d2=1326 d2_model=1326 dino_backbone=1326
+r101_config	d2_model=1326 dino_backbone=1326
+r101_full	train_d2=1326 d2_model=1326 dino_backbone=1326
+sat_detector_fixed	train_d2=1508 d2_model=1508 dino_backbone=1508
+r50_tiled_full	train_d2=1556 d2_model=1508 dino_backbone=1508
+dinov2_detector_full	train_d2=1724 d2_model=1724 dino_backbone=1627
+grown_r101_full	train_d2=1724 d2_model=1724 dino_backbone=1627
+dinov2_tiled_full	train_d2=1846 d2_model=1724 dino_backbone=1627
+r50_micro_full	train_d2=1846 d2_model=1724 dino_backbone=1627
+sat_micro_full	train_d2=1846 d2_model=1724 dino_backbone=1627
+refiner_split	train_refiner=1321 refiner=1321
+refiner_aligned	train_refiner=1333 refiner=1321
+refiner_r50_detail	train_refiner=1348 refiner=1348
+refiner_r50_clean	train_refiner=1348 refiner=1348
+refiner_native_split	train_refiner=1435 refiner=1423
+refiner_native_context	train_refiner=1453 refiner=1453
+refiner_dinov2_context	train_refiner=1534 refiner=1514
+refiner_r50_context	train_refiner=1534 refiner=1514
+refiner_dinov2_context_full	train_refiner=1541 refiner=1539
+refiner_r50_context_full	train_refiner=1541 refiner=1539
+refiner_r101_context_split	train_refiner=1721 refiner=1631
+refiner_r101_context_full	train_refiner=1721 refiner=1631
+pixel_raw_context_split	train_pixel_refiner=2009 pixel_refiner=2009 train_refiner=1828 refiner=1631
+pixel_raw_context_full	train_pixel_refiner=2128 pixel_refiner=2009 train_refiner=1828 refiner=1631

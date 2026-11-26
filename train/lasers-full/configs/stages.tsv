@@ -1,0 +1,31 @@
+# Training stages of the LaSeRS full-label pipeline, in dependency order.
+# Columns (tab-separated): stage directory | OMP_NUM_THREADS ("-": unset) | stopping rule for
+# tools/stage_run.py ("-": run to the end) | command run in /app/methods/main | artifacts copied
+# afterwards ("src>dst;...", relative to artifacts/; "-": none).
+# Stages 02, 05, 09 and 12 keep the checkpoint that scores best on the local holdout (*_best.pt);
+# the other stages keep fixed snapshots (step-500/1500 saves, end of epoch 1, the epoch-1 copy of
+# stage 18, *_last.pt). --max-hours 99 disables the time cap of the scripts; --steps and the
+# stopping rules end each stage where its kept checkpoint is written; stage 02 runs on one GPU
+# with gradient accumulation (--emulate-world 3, --workers 24).
+01_prepare	-	-	prepare.py	-
+01b_repair_boxes	-	-	repair_boxes.py	-
+02_seg_v1	8	-	train_seg.py --size 768 --batch 8 --epochs 28 --workers 24 --name seg_v1 --max-hours 99 --emulate-world 3	seg_v1_best.pt>seg_768_final.pt
+03_qwen_v1	8	-	train_qwen.py --batch 6 --accum 2 --epochs 3 --size 768 --name qwen_v1 --steps 500 --max-hours 99	-
+04_qwen_v2	8	--exit-after-print ^SAVED.*/qwen_v2_ep1$	train_qwen.py --batch 6 --accum 2 --epochs 3 --size 768 --name qwen_v2 --resume /app/methods/main/artifacts/qwen_v1 --max-hours 99	-
+05_sam_v2	8	--exit-at-epoch 4	train_sam.py --batch 8 --epochs 5 --name sam_v2 --max-hours 99	sam_v2_best.pt>sam_decoder_v2.pt
+06_qwen8_v1	8	-	train_qwen.py --model /opt/checkpoints/hf/Qwen3-VL-8B-Instruct --batch 3 --accum 4 --epochs 3 --size 768 --name qwen8_v1 --steps 500 --max-hours 99	-
+07_qwen4_hi_v1	8	--exit-after-print ^SAVED.*/qwen4_hi_v1_ep1$	train_qwen.py --batch 4 --accum 3 --epochs 2 --size 1024 --upscale --lr 5e-5 --name qwen4_hi_v1 --resume /app/methods/main/artifacts/qwen_v2_ep1 --max-hours 99	-
+08_qwen8_v2	8	--exit-after-print ^SAVED.*/qwen8_v2_ep1$	train_qwen.py --model /opt/checkpoints/hf/Qwen3-VL-8B-Instruct --batch 6 --accum 2 --epochs 3 --size 768 --name qwen8_v2 --resume /app/methods/main/artifacts/qwen8_v1 --max-hours 99	-
+09_sam_full_v1	8	-	train_sam.py --batch 8 --epochs 3 --tune-encoder --encoder-lr 1e-6 --lr 1e-5 --crop-prob .4 --jitter .15 --resume /app/methods/main/artifacts/sam_decoder_v2.pt --name sam_full_v1 --max-hours 99	sam_full_v1_best.pt>sam_full_completed_v1.pt
+10_qwen4_categories_v1	8	--copy-after-step 500 /app/methods/main/artifacts/qwen4_categories_v1 /app/methods/main/artifacts/qwen4_categories_step500	train_qwen.py --batch 2 --accum 4 --epochs 1 --size 1024 --upscale --schema categories_first --lr 3e-5 --name qwen4_categories_v1 --resume /app/methods/main/artifacts/qwen4_hi_v1_ep1 --steps 1500 --max-hours 99	qwen4_categories_v1>qwen4_categories_step1500
+11_qwen8_hi_visual_v1	8	--exit-after-print ^SAVED.*/qwen8_hi_visual_v1_ep1$	train_qwen.py --model /opt/checkpoints/hf/Qwen3-VL-8B-Instruct --batch 3 --accum 4 --epochs 2 --size 1024 --upscale --schema categories_first --lr 3e-5 --vision-lr 1e-6 --name qwen8_hi_visual_v1 --resume /app/methods/main/artifacts/qwen8_v2_ep1 --max-hours 99	-
+12_crop_dinov2_v1	6	-	train_crop.py --backbone dinov2 --name crop_dinov2_v1 --epochs 35 --batch 48 --max-hours 99	crop_dinov2_v1_best.pt>crop_dinov2_final.pt
+13_qwen4_all_v1	6	-	train_qwen.py --batch 2 --accum 6 --epochs 1 --size 1024 --upscale --schema categories_first --seed 111 --lr 1e-5 --name qwen4_all_v1 --resume artifacts/qwen4_categories_step1500 --all-data --max-hours 99	-
+14_crop_dinov2_all	6	-	train_crop.py --backbone dinov2 --name crop_dinov2_all --epochs 8 --batch 48 --lr 2e-6 --head-lr 2e-5 --resume artifacts/crop_dinov2_final.pt --all-data --max-hours 99	crop_dinov2_all_last.pt>crop_dinov2_all_final.pt
+15_sam_all_v1	6	-	train_sam.py --batch 8 --epochs 1 --tune-encoder --encoder-lr 3e-7 --lr 3e-6 --crop-prob .2 --jitter .15 --resume artifacts/sam_full_completed_v1.pt --name sam_all_v1 --all-data --max-hours 99	sam_all_v1_last.pt>sam_all_final.pt
+16_seg_all_v1	6	-	train_seg.py --size 768 --batch 8 --epochs 5 --workers 8 --seed 111 --lr 2e-6 --head-lr 3e-5 --resume artifacts/seg_768_final.pt --name seg_all_v1 --all-data --max-hours 99	seg_all_v1_last.pt>seg_all_final.pt
+17_qwen8_all_v1	6	-	train_qwen.py --model /opt/checkpoints/hf/Qwen3-VL-8B-Instruct --batch 2 --accum 6 --epochs 1 --size 1024 --upscale --schema categories_first --seed 211 --lr 1e-5 --name qwen8_all_v1 --resume artifacts/qwen8_hi_visual_v1_ep1 --all-data --max-hours 99	-
+18_prior_sam_v1	6	--exit-after-save ^prior_sam_v1_last\.pt$ 1	train_prior_sam.py --batch 8 --epochs 3 --name prior_sam_v1 --max-hours 99	prior_sam_v1_last.pt>prior_sam_ep1.pt
+19_prior_sam_all_v1	6	-	train_prior_sam.py --base artifacts/sam_all_final.pt --prior artifacts/seg_all_final.pt --resume artifacts/prior_sam_ep1.pt --all-data --batch 8 --epochs 1 --lr 3e-6 --name prior_sam_all_v1 --max-hours 99	prior_sam_all_v1_last.pt>prior_sam_all_final.pt
+20_qwen4_early_all_v1	6	-	train_qwen.py --batch 2 --accum 6 --epochs 1 --size 1024 --upscale --schema categories_first --seed 313 --lr 5e-6 --name qwen4_early_all_v1 --resume artifacts/qwen4_categories_step500 --all-data --max-hours 99	-
+21_query_kind	8	-	train_query_kind.py	-

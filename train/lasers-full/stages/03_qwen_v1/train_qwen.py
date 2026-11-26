@@ -1,0 +1,51 @@
+import os,time,json,argparse,random,math
+from pathlib import Path
+import numpy as np,torch
+from torch import distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader,DistributedSampler
+from transformers import AutoProcessor,AutoModelForImageTextToText
+from peft import get_peft_model,LoraConfig,PeftModel
+from qwen_data import QwenData,QwenCollator,QWEN,BASE
+torch.set_num_threads(8)
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--model',default=QWEN);ap.add_argument('--batch',type=int,default=6);ap.add_argument('--accum',type=int,default=2);ap.add_argument('--epochs',type=int,default=3);ap.add_argument('--size',type=int,default=768);ap.add_argument('--lr',type=float,default=1e-4);ap.add_argument('--rank',type=int,default=32);ap.add_argument('--name',default='qwen_v1');ap.add_argument('--resume');ap.add_argument('--steps',type=int,default=0);ap.add_argument('--all-data',action='store_true');ap.add_argument('--max-hours',type=float,default=3.7);a=ap.parse_args()
+ rank=int(os.environ.get('RANK',0));world=int(os.environ.get('WORLD_SIZE',1));local=int(os.environ.get('LOCAL_RANK',0));torch.cuda.set_device(local);device=torch.device('cuda',local)
+ if world>1:dist.init_process_group('nccl')
+ torch.manual_seed(33+rank);random.seed(33+rank);np.random.seed(33+rank)
+ p=AutoProcessor.from_pretrained(a.model);p.tokenizer.padding_side='right'
+ model=AutoModelForImageTextToText.from_pretrained(a.model,dtype=torch.bfloat16,attn_implementation='sdpa').to(device)
+ model.config.use_cache=False
+ if a.resume:model=PeftModel.from_pretrained(model,a.resume,is_trainable=True)
+ else:model=get_peft_model(model,LoraConfig(r=a.rank,lora_alpha=2*a.rank,lora_dropout=.05,target_modules=['q_proj','k_proj','v_proj','o_proj','gate_proj','up_proj','down_proj','qkv','proj'],task_type='CAUSAL_LM'))
+ model.enable_input_require_grads()
+ if rank==0:model.print_trainable_parameters()
+ data=QwenData(p,size=a.size,all_data=a.all_data);sampler=DistributedSampler(data,num_replicas=world,rank=rank,shuffle=True) if world>1 else None
+ loader=DataLoader(data,batch_size=a.batch,shuffle=sampler is None,sampler=sampler,num_workers=8,pin_memory=True,collate_fn=QwenCollator(p),persistent_workers=True)
+ opt=torch.optim.AdamW([v for v in model.parameters() if v.requires_grad],lr=a.lr,weight_decay=.01)
+ if world>1:model=DDP(model,device_ids=[local],find_unused_parameters=False)
+ raw=model.module if world>1 else model
+ start=time.time();step=0;total=math.ceil(len(loader)/a.accum)*a.epochs;losses=[];opt.zero_grad(set_to_none=True);model.train()
+ for ep in range(a.epochs):
+  if sampler:sampler.set_epoch(ep)
+  for it,batch in enumerate(loader):
+   batch={k:v.to(device,non_blocking=True) for k,v in batch.items()}
+   with torch.autocast('cuda',dtype=torch.bfloat16):
+    loss=model(**batch).loss/a.accum
+   loss.backward();losses.append(loss.item()*a.accum)
+   if (it+1)%a.accum==0 or it+1==len(loader):
+    step+=1;mult=min(1,step/40)*(.1+.9*.5*(1+math.cos(math.pi*step/total)))
+    for g in opt.param_groups:g['lr']=a.lr*mult
+    torch.nn.utils.clip_grad_norm_([v for v in model.parameters() if v.requires_grad],1.0);opt.step();opt.zero_grad(set_to_none=True)
+    if rank==0 and (step%20==0 or step==1):print(json.dumps({'epoch':ep+1,'step':step,'loss':round(np.mean(losses[-40:]),4),'sec_per_step':round((time.time()-start)/step,3),'hours':round((time.time()-start)/3600,3),'mem_GB':round(torch.cuda.max_memory_allocated()/1e9,1)}),flush=True)
+    if rank==0 and step%500==0:raw.save_pretrained(BASE/'artifacts'/a.name);json.dump(vars(a),open(BASE/'artifacts'/a.name/'training_args.json','w'))
+    if a.steps and step>=a.steps:break
+    if time.time()-start>a.max_hours*3600:break
+  if rank==0:
+   dest=BASE/'artifacts'/f'{a.name}_ep{ep+1}';raw.save_pretrained(dest);json.dump(vars(a),open(dest/'training_args.json','w'));raw.save_pretrained(BASE/'artifacts'/a.name);json.dump(vars(a),open(BASE/'artifacts'/a.name/'training_args.json','w'))
+   print('SAVED',str(dest),flush=True)
+  if world>1:dist.barrier()
+  if a.steps and step>=a.steps:break
+  if time.time()-start>a.max_hours*3600:break
+ if world>1:dist.destroy_process_group()
+if __name__=='__main__':main()

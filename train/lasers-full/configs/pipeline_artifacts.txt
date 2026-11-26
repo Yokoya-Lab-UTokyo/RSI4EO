@@ -1,0 +1,18 @@
+# Files and directories under artifacts/ that the inference configuration (infer/config.json)
+# loads, directly or through a checkpoint's own arguments (the mask priors of the prior-SAM models).
+categories.json
+query_kind.joblib
+qwen4_categories_step1500
+qwen4_categories_step500
+qwen4_all_v1_ep1
+qwen4_early_all_v1_ep1
+qwen8_hi_visual_v1_ep1
+qwen8_all_v1_ep1
+seg_768_final.pt
+seg_all_final.pt
+sam_full_completed_v1.pt
+sam_all_final.pt
+prior_sam_ep1.pt
+prior_sam_all_final.pt
+crop_dinov2_final.pt
+crop_dinov2_all_final.pt

@@ -1,0 +1,49 @@
+{
+  "models": [
+    {
+      "path": "weights/dinov3_r50_hr.pt",
+      "weight": 0.3362247823556732,
+      "views": [
+        {
+          "tta": 8,
+          "precision": "fp16",
+          "weight": 0.8129854152824088
+        },
+        {
+          "window": 512,
+          "tta": 1,
+          "weight": 0.18701458471759125
+        }
+      ]
+    },
+    {
+      "path": "weights/dinov2_r18.pt",
+      "weight": 0.1178627241573889,
+      "views": [
+        {
+          "window": 448,
+          "tta": 8,
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "path": "weights/dinov2_r18_hr.pt",
+      "weight": 0.5459124934869379,
+      "views": [
+        {
+          "tta": 8,
+          "precision": "fp16",
+          "weight": 0.8284786700067561
+        },
+        {
+          "window": 560,
+          "tta": 8,
+          "weight": 0.17152132999324382
+        }
+      ]
+    }
+  ],
+  "scale": 1.0058498293702676,
+  "offset": -0.06167278460827685
+}

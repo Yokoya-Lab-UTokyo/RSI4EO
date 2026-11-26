@@ -1,0 +1,38 @@
+{
+  "weights": [
+    "weights/det_pseudo1_avg.pt",
+    "weights/det_dino_precision3_s9000.pt"
+  ],
+  "sizes": [
+    1000,
+    1400
+  ],
+  "tta": 4,
+  "batch_tta": true,
+  "center_weights": "weights/center_pseudo_s12000.pt",
+  "center_weight": 0.65,
+  "refiner": "weights/refine_dino2natural_s8000.pt",
+  "refiners": [
+    "weights/refine_dino2_s8000.pt",
+    "weights/refine_r34_soft2_s6000.pt"
+  ],
+  "refine_tta": 4,
+  "refine_blend": 0.8,
+  "quality_weight": 1.0,
+  "seg_weights": [
+    "weights/seg_precision3_s8000.pt"
+  ],
+  "seg_scales": [
+    1,
+    1.5
+  ],
+  "seg_tta": 4,
+  "seg_blend": 0.75,
+  "add_seg": 0.15,
+  "threshold": 0.4,
+  "mask_quality": "weights/quality_native_s8000.pt",
+  "mask_quality_weight": 0.5,
+  "boundary": "weights/boundary_dino2_round4_s8000.pt",
+  "boundary_strength": 0.5,
+  "save_soft": "experiments/teacher5_soft"
+}

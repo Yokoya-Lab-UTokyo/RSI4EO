@@ -1,0 +1,32 @@
+{
+  "models": [
+    {
+      "name": "cnn",
+      "weights": "weights/v3_cnn.pt",
+      "vflip": true
+    },
+    {
+      "name": "physical",
+      "weights": "weights/v3_physical.pt",
+      "vflip": true,
+      "regression_radius": 2
+    },
+    {
+      "name": "legacy",
+      "weights": "weights/v3_legacy.pt",
+      "vflip": true
+    },
+    {
+      "name": "full",
+      "weights": "weights/v3_full.pt",
+      "vflip": true,
+      "regression_radius": 2
+    },
+    {
+      "name": "dino2",
+      "weights": "weights/v3_dino2.pt",
+      "vflip": true,
+      "regression_radius": 2
+    }
+  ]
+}

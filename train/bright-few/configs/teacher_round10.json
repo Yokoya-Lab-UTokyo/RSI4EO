@@ -1,0 +1,54 @@
+{
+  "models": [
+    {
+      "path": "weights/semi_v3_v9_500.pt",
+      "tta": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "scales": [
+        1.0,
+        1.25
+      ],
+      "tile": 0
+    }
+  ],
+  "class_weights": [
+    1,
+    1.2,
+    1,
+    1
+  ],
+  "localizers": [
+    {
+      "path": "weights/localizer_v2_6000.pt",
+      "tta": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "localizer_weight": 1.0,
+  "min_area": 64,
+  "smooth_components": true,
+  "conditional_calibration": true,
+  "building_threshold": 0.55,
+  "object_models": [
+    {
+      "path": "weights/objects_v2_swa_final.pt",
+      "tta": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mix": 0.7,
+      "size": 280
+    }
+  ],
+  "refine_pseudo": true
+}

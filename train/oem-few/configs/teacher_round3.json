@@ -1,0 +1,32 @@
+{
+  "models": [
+    {
+      "path": "weights/dual_r2_frozen_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "weight": 0.6,
+      "tta_batch": true,
+      "batch": 16
+    },
+    {
+      "path": "weights/dual_r2_frozen_s2000.pt",
+      "crop": 756,
+      "stride": 504,
+      "tta": 4,
+      "weight": 0.2,
+      "tta_batch": true,
+      "batch": 16
+    },
+    {
+      "path": "weights/dual_r2_frozen_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "scale": 1.5,
+      "weight": 0.2,
+      "tta_batch": true,
+      "batch": 16
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "models": [
+    {
+      "type": "dino",
+      "path": "weights/semi_v3wide_s7000.pt",
+      "weight": 0.5,
+      "window": 384
+    },
+    {
+      "type": "dino",
+      "path": "weights/semi_v3nir_s11000.pt",
+      "weight": 0.2,
+      "window": 384
+    },
+    {
+      "type": "dino",
+      "path": "weights/up3_orientation_s4000.pt",
+      "weight": 0.2,
+      "window": 256
+    },
+    {
+      "type": "dino",
+      "path": "weights/dino_context_s2000.pt",
+      "weight": 0.1
+    }
+  ],
+  "tta": [
+    0
+  ],
+  "batch": 4
+}

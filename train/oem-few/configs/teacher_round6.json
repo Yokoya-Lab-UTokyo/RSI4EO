@@ -1,0 +1,210 @@
+{
+  "models": [
+    {
+      "path": "weights/d2_r5_rate_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.325,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed",
+      "gsd_target": 0.3,
+      "gsd_power": 0.5
+    },
+    {
+      "path": "weights/d2_r5_rate_s2000.pt",
+      "crop": 756,
+      "stride": 504,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.0975,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed",
+      "gsd_target": 0.3,
+      "gsd_power": 0.5
+    },
+    {
+      "path": "weights/d2_r5_rate_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.13,
+      "scale": 1.5,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed",
+      "gsd_target": 0.3,
+      "gsd_power": 0.5
+    },
+    {
+      "path": "weights/d2_r5_rate_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.0975,
+      "scale": 2.0,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed",
+      "gsd_target": 0.3,
+      "gsd_power": 0.5
+    },
+    {
+      "path": "weights/d2_r5_rate_s2000.pt",
+      "global": true,
+      "tta": 4,
+      "class_weights": [
+        1.0,
+        0.05,
+        0.05,
+        0.0,
+        0.05,
+        0.0,
+        0.4,
+        0.0
+      ],
+      "temperature": 0.75,
+      "weight": 0.65
+    },
+    {
+      "path": "weights/dual_r5_online_s1000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.175,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed"
+    },
+    {
+      "path": "weights/dual_r5_online_s1000.pt",
+      "crop": 756,
+      "stride": 504,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.0525,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed"
+    },
+    {
+      "path": "weights/dual_r5_online_s1000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.06999999999999999,
+      "scale": 1.5,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed"
+    },
+    {
+      "path": "weights/dual_r5_online_s1000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.0525,
+      "scale": 2.0,
+      "class_weights": [
+        0.0,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ],
+      "uniform": "relaxed"
+    },
+    {
+      "path": "weights/dual_r5_online_s1000.pt",
+      "global": true,
+      "tta": 4,
+      "class_weights": [
+        1.0,
+        0.05,
+        0.05,
+        0.0,
+        0.05,
+        0.0,
+        0.4,
+        0.0
+      ],
+      "temperature": 0.75,
+      "weight": 0.35
+    }
+  ]
+}

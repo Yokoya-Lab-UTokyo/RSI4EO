@@ -1,0 +1,77 @@
+{
+  "models": [
+    {
+      "path": "weights/d2_r4_full_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.6,
+      "class_weights": [
+        0.4,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ]
+    },
+    {
+      "path": "weights/d2_r4_full_s2000.pt",
+      "crop": 756,
+      "stride": 504,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.2,
+      "class_weights": [
+        0.4,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ]
+    },
+    {
+      "path": "weights/d2_r4_full_s2000.pt",
+      "crop": 504,
+      "stride": 336,
+      "tta": 4,
+      "tta_batch": true,
+      "batch": 16,
+      "weight": 0.2,
+      "scale": 1.5,
+      "class_weights": [
+        0.4,
+        0.95,
+        0.95,
+        1.0,
+        0.95,
+        1.0,
+        0.6,
+        1.0
+      ]
+    },
+    {
+      "path": "weights/d2_r4_full_s2000.pt",
+      "global": true,
+      "tta": 4,
+      "class_weights": [
+        0.6,
+        0.05,
+        0.05,
+        0.0,
+        0.05,
+        0.0,
+        0.4,
+        0.0
+      ]
+    }
+  ]
+}
