@@ -94,7 +94,7 @@ The 16 models of the main results, one for each task and label setting, are on [
 | BRIGHT | full | mIoU | 71.56 | 71.59 | +0.03 | 19.9 | [bright-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/bright-full) | [`train/bright-full`](train/bright-full) |
 | HRSID | few | mask AP | 50.18 | 50.02 | −0.16 | 12.6 | [hrsid-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-few) | [`train/hrsid-few`](train/hrsid-few) |
 | HRSID | full | mask AP | 68.68 | 68.51 | −0.17 | 14.9 | [hrsid-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-full) | [`train/hrsid-full`](train/hrsid-full) |
-| PASTIS | few | mIoU | 50.13 | 48.38 | −1.75 | 9.9 | [pastis-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-few) | [`train/pastis-few`](train/pastis-few) |
+| PASTIS | few | mIoU | 50.13 | 49.25 | −0.88 | 13.5 | [pastis-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-few) | [`train/pastis-few`](train/pastis-few) |
 | PASTIS | full | mIoU | 69.72 | 69.73 | +0.01 | 6.2 | [pastis-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-full) | [`train/pastis-full`](train/pastis-full) |
 | Open-Canopy | few | MAE (m) ↓ | 2.723 | 2.722 | −0.001 | 10.4 | [ocanopy-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-few) | [`train/ocanopy-few`](train/ocanopy-few) |
 | Open-Canopy | full | MAE (m) ↓ | 2.435 | 2.436 | +0.001 | 15.4 | [ocanopy-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-full) | [`train/ocanopy-full`](train/ocanopy-full) |
@@ -109,7 +109,7 @@ The 16 models of the main results, one for each task and label setting, are on [
 
 ## Reproducibility
 
-Every released model except the two training-free LRS-GRO pipelines was trained again from scratch with the code in `train/`, on a single GPU and with fixed random seeds, and all 16 were scored on the hidden test set by the grader of their task. The released weights are the weights of this run, not those of the run in the paper. 14 of the 16 released models are within 1 point of the paper, and the two LRS-GRO pipelines, which use the frozen Qwen3-VL-8B, give the paper's score exactly. The largest difference is on few-label BRIGHT: GPU training is not bit-wise deterministic, and its ten rounds of self-training from 14 labelled pairs amplify small numerical differences, mainly in how buildings are split into the three damage levels. Few-label PASTIS, which also trains through many rounds of self-training from 20 labelled series, is 1.75 mIoU below the paper.
+Every released model except the two training-free LRS-GRO pipelines was trained again from scratch with the code in `train/`, on a single GPU and with fixed random seeds, and all 16 were scored on the hidden test set by the grader of their task. The released weights are the weights of this run, not those of the run in the paper. 15 of the 16 released models are within 1 point of the paper, and the two LRS-GRO pipelines, which use the frozen Qwen3-VL-8B, give the paper's score exactly. The exception is few-label BRIGHT: GPU training is not bit-wise deterministic, and its ten rounds of self-training from 14 labelled pairs amplify small numerical differences, mainly in how buildings are split into the three damage levels.
 
 ## Results
 

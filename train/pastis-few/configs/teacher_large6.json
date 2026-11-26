@@ -1,0 +1,1 @@
+{"models": [{"path": "weights/utformer96_semi6.pt", "weight": 1.0}], "tta": 8}

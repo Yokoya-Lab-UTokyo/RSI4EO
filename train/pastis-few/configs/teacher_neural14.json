@@ -1,0 +1,1 @@
+{"models": [{"path": "weights/fine_neural13_s5000.pt", "weight": 1.0}, {"path": "weights/fine192_neural13_s10000.pt", "weight": 1.0}], "tta": 8}

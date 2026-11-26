@@ -1,0 +1,3 @@
+# <folder under $WORK> <path in the container>: the training code writes to these fixed paths.
+cache /app/cache
+pseudo /app/pseudo

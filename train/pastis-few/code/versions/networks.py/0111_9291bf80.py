@@ -1,0 +1,30 @@
+RAW_MODELS={'utae','pixeltae','dino_utae','utformer','multi_utae','hybrid_tae'}
+
+def build_model(config):
+    typ=config.get('type','seasonal')
+    if typ=='hybrid_tae':
+        from hybrid_tae import HybridTAE
+        return HybridTAE(**config)
+    if typ=='multi_utae':
+        from multi_utae import MultiUTAE
+        return MultiUTAE(**config)
+    if typ=='utformer':
+        from utformer import UTFormer
+        return UTFormer(**config)
+    if typ=='dino_utae':
+        from dino_utae import DinoUTAE
+        return DinoUTAE(**config)
+    if typ=='utae':
+        from utae import UTAE
+        return UTAE(**config)
+    if typ=='pixeltae':
+        from pixeltae import PixelTAE
+        return PixelTAE(**config)
+    if typ=='tcn':
+        from tcn import TCNNet
+        return TCNNet(**config)
+    if typ=='pixelnet':
+        from pixelnet import PixelNet
+        return PixelNet(**config)
+    from seasonal import SeasonalNet
+    return SeasonalNet(**config)

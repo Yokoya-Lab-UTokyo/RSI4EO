@@ -1,0 +1,1 @@
+{"models": [{"path": "weights/utformer_fine8_s5000.pt", "weight": 1.0}], "tta": 8}

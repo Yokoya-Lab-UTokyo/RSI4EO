@@ -94,7 +94,7 @@ BRIGHT 和 PASTIS 把背景也算作一类。LRS-GRO、LaSeRS 和 CityNav 分别
 | BRIGHT | 全 | mIoU | 71.56 | 71.59 | +0.03 | 19.9 | [bright-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/bright-full) | [`train/bright-full`](train/bright-full) |
 | HRSID | 少 | mask AP | 50.18 | 50.02 | −0.16 | 12.6 | [hrsid-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-few) | [`train/hrsid-few`](train/hrsid-few) |
 | HRSID | 全 | mask AP | 68.68 | 68.51 | −0.17 | 14.9 | [hrsid-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-full) | [`train/hrsid-full`](train/hrsid-full) |
-| PASTIS | 少 | mIoU | 50.13 | 48.38 | −1.75 | 9.9 | [pastis-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-few) | [`train/pastis-few`](train/pastis-few) |
+| PASTIS | 少 | mIoU | 50.13 | 49.25 | −0.88 | 13.5 | [pastis-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-few) | [`train/pastis-few`](train/pastis-few) |
 | PASTIS | 全 | mIoU | 69.72 | 69.73 | +0.01 | 6.2 | [pastis-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-full) | [`train/pastis-full`](train/pastis-full) |
 | Open-Canopy | 少 | MAE (m) ↓ | 2.723 | 2.722 | −0.001 | 10.4 | [ocanopy-few](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-few) | [`train/ocanopy-few`](train/ocanopy-few) |
 | Open-Canopy | 全 | MAE (m) ↓ | 2.435 | 2.436 | +0.001 | 15.4 | [ocanopy-full](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-full) | [`train/ocanopy-full`](train/ocanopy-full) |
@@ -109,7 +109,7 @@ BRIGHT 和 PASTIS 把背景也算作一类。LRS-GRO、LaSeRS 和 CityNav 分别
 
 ## 复现
 
-除 LRS-GRO 两个免训练的管线外，每个发布的模型都用 `train/` 中的代码、在单张 GPU 上、以固定的随机种子从零重新训练；全部 16 个模型都由各自任务的评分程序在隐藏测试集上评分。发布的权重就是这次训练得到的权重，不是论文中那次运行的权重。16 个模型中有 14 个与论文相差不到 1 个点；两个 LRS-GRO 管线使用冻结的 Qwen3-VL-8B，分数与论文完全相同。差别最大的是少标注的 BRIGHT：GPU 上的训练不能逐位确定，而它从 14 对有标注影像出发做 10 轮自训练，会把微小的数值差异放大，主要体现在建筑被分到三个损毁等级中的哪一级。少标注的 PASTIS 同样从 20 个有标注序列出发经过多轮自训练，比论文低 1.75 mIoU。
+除 LRS-GRO 两个免训练的管线外，每个发布的模型都用 `train/` 中的代码、在单张 GPU 上、以固定的随机种子从零重新训练；全部 16 个模型都由各自任务的评分程序在隐藏测试集上评分。发布的权重就是这次训练得到的权重，不是论文中那次运行的权重。16 个模型中有 15 个与论文相差不到 1 个点；两个 LRS-GRO 管线使用冻结的 Qwen3-VL-8B，分数与论文完全相同。唯一的例外是少标注的 BRIGHT：GPU 上的训练不能逐位确定，而它从 14 对有标注影像出发做 10 轮自训练，会把微小的数值差异放大，主要体现在建筑被分到三个损毁等级中的哪一级。
 
 ## 结果
 

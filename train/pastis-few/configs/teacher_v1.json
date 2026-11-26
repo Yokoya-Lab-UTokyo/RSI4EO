@@ -1,0 +1,1 @@
+{"models": [{"path": "weights/utae0.pt", "weight": 1}, {"path": "weights/seasonal0.pt", "weight": 0.6}, {"path": "weights/seasonal1.pt", "weight": 0.4}], "tta": 2}
