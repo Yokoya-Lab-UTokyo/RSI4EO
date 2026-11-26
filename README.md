@@ -47,28 +47,28 @@ Earth observation (EO) models are still built by hand: for each new task, expert
 
 - On **10 EO tasks of five types**, models built by an agent within 12 hours **surpass the state of the art on every task**, against more than 1,000 published methods.
 - With **0.2–4.3% of the training labels**, they reach 72–108% of the state-of-the-art score obtained with all labels.
-- On a **single GPU**, an agent still surpasses the state of the art on eight of the 10 tasks, and **stronger agents build stronger models**, so EO models improve as agents do.
+- On a **single GPU**, an agent surpasses the state of the art on eight of the 10 tasks, and **stronger agents build stronger models**, so EO models improve as agents do.
 
 ## Results
 
-Hidden-test scores of the models built by GPT-6-Astra in Codex within 12 hours on four GB200 GPUs. Few-label models keep the share of the training labels given in brackets. ↓ marks metrics where lower is better.
+Hidden-test scores of the models built by GPT-6-Astra in Codex within 12 hours on four GB200 GPUs. Brackets give the share of the training labels kept by each few-label model and the lead of each full-label model over the previous state of the art (SOTA). ↓ marks metrics where lower is better.
 
 | Benchmark | Task | Metric | RSI4EO, few labels | RSI4EO, full labels | Previous SOTA |
 |---|---|---|---:|---:|---|
-| OpenEarthMap | land-cover mapping | mIoU | 60.0 (0.2%) | **71.6** | 67.5 (PyramidMamba) |
-| BRIGHT | building damage, optical + SAR | mIoU | 49.4 (0.5%) | **71.6** | 68.9 (ensemble) |
-| HRSID | SAR ship instances | mask AP | 50.2 (1.2%) | **68.7** | 63.9 (LFG-Net, GCIE-Net) |
-| PASTIS | crop types, Sentinel-2 time series | mIoU | 50.1 (1.4%) | **69.7** | 67.1 (Exchanger + Mask2Former) |
-| Open-Canopy | canopy height | MAE (m) ↓ | 2.72 (1.5%) | **2.44** | 2.52 (PVTv2) |
-| WHU-Stereo | stereo matching | D1 (%) ↓ | | **8.95** | 10.00 (Meta-MRGE) |
-| SEVIR | precipitation nowcasting | CSI-M | | **47.61** | 45.21 (SimCast) |
-| LRS-GRO | large-image VQA, training-free | accuracy | **65.8** (4.3%) | 65.7 | 61.0 (GazeEarth) |
-| LaSeRS | language-guided segmentation | gIoU | | **78.7** | 70.5 (FIRM-4B) |
-| CityNav | aerial navigation from language | SR (%) | | **62.38** | 37.77 (GeoReasoner) |
+| [OpenEarthMap](https://openaccess.thecvf.com/content/WACV2023/html/Xia_OpenEarthMap_A_Benchmark_Dataset_for_Global_High-Resolution_Land_Cover_Mapping_WACV_2023_paper.html) | land-cover mapping | mIoU | 60.0 (0.2%) | **71.6** (+4.1) | 67.5 ([PyramidMamba](https://arxiv.org/abs/2406.10828)) |
+| [BRIGHT](https://doi.org/10.5194/essd-17-6217-2025) | building damage, optical + SAR | mIoU | 49.4 (0.5%) | **71.6** (+2.7) | 68.9 ([ensemble](https://doi.org/10.5194/essd-17-6217-2025)) |
+| [HRSID](https://doi.org/10.1109/ACCESS.2020.3005861) | SAR ship instances | mask AP | 50.2 (1.2%) | **68.7** (+4.8) | 63.9 ([LFG-Net](https://github.com/Evarray/LFG-Net), [GCIE-Net](https://www.mdpi.com/2072-4292/18/15/2512)) |
+| [PASTIS](https://doi.org/10.1109/ICCV48922.2021.00483) | crop types, Sentinel-2 time series | mIoU | 50.1 (1.4%) | **69.7** (+2.6) | 67.1 ([Exchanger + Mask2Former](https://arxiv.org/abs/2305.02086)) |
+| [Open-Canopy](https://openaccess.thecvf.com/content/CVPR2025/html/Fogel_Open-Canopy_Towards_Very_High_Resolution_Forest_Monitoring_CVPR_2025_paper.html) | canopy height | MAE (m) ↓ | 2.72 (1.5%) | **2.44** (−0.08) | 2.52 ([PVTv2](https://doi.org/10.1007/s41095-022-0274-8)) |
+| [WHU-Stereo](https://doi.org/10.1109/TGRS.2023.3245205) | stereo matching | D1 (%) ↓ |  | **8.95** (−1.05) | 10.00 ([Meta-MRGE](https://doi.org/10.1016/j.isprsjprs.2026.03.017)) |
+| [SEVIR](https://proceedings.neurips.cc/paper/2020/hash/fa78a16157fed00d7a80515818432169-Abstract.html) | precipitation nowcasting | CSI-M |  | **47.61** (+2.40) | 45.21 ([SimCast](https://arxiv.org/abs/2510.07953)) |
+| [LRS-GRO](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html) | large-image VQA, training-free | accuracy | 65.8 (4.3%) | **65.7** (+4.7) | 61.0 ([GazeEarth](https://arxiv.org/abs/2609.31747)) |
+| [LaSeRS](https://arxiv.org/abs/2512.20013) | language-guided segmentation | gIoU |  | **78.7** (+8.2) | 70.5 ([FIRM-4B](https://arxiv.org/abs/2608.13980)) |
+| [CityNav](https://arxiv.org/abs/2406.14240) | aerial navigation from language | SR (%) |  | **62.38** (+24.61) | 37.77 ([GeoReasoner](https://arxiv.org/abs/2610.41446)) |
 
 - **Large margins.** With all labels, the lead over the previous state of the art reaches 24.6 points of success rate on CityNav and 8.2 gIoU on LaSeRS. On LRS-GRO, the agent trains no parameter, yet its pipeline around the frozen Qwen3-VL-8B outperforms every published method.
 - **Few labels.** Six labeled tiles (0.2%) give 60.0 mIoU on OpenEarthMap, and 114 answered questions on LRS-GRO match all 2,656.
-- **Low cost.** A full-label run costs 40 to 191 US dollars of model usage, where expert engineering takes weeks to months. On a single H100 GPU, GPT-6.1-Sol still surpasses the state of the art on 8 of the 10 tasks.
+- **Low cost.** A full-label run costs 40 to 191 US dollars of model usage, where expert engineering takes weeks to months. On a single H100 GPU, GPT-6.1-Sol surpasses the state of the art on 8 of the 10 tasks.
 
 **Stronger agents build stronger models.** Nine agents on six-label OpenEarthMap, with the same harness, verifier and 12-hour budget (test mIoU; the starter pipeline gives 34.0):
 
@@ -80,22 +80,22 @@ Hidden-test scores of the models built by GPT-6-Astra in Codex within 12 hours o
 
 ## Qualitative results
 
-Predictions of the released full-label models on test samples.
+Predictions of the released models on test samples.
 
-**Open-Canopy.** Canopy height next to the published PVTv2 model (predictions released by the Open-Canopy authors). PVTv2 underestimates the stand of tall trees and overestimates the sparse woodland.
+**OpenEarthMap.** Land cover from six labeled tiles (`oem-few`) and from all labels (`oem-full`).
 
-<p align="center"><img src="assets/qualitative/open-canopy.jpg" width="100%" alt="Open-Canopy examples"></p>
+<p align="center"><img src="assets/qualitative/oem.jpg" width="100%" alt="OpenEarthMap examples"></p>
 
 **LRS-GRO.** Questions about small objects in large images, next to the answers of the published GazeEarth method.
 
 <p align="center"><img src="assets/qualitative/lrs-gro.jpg" width="100%" alt="LRS-GRO examples"></p>
 
 <details>
-<summary><b>More examples: OpenEarthMap, BRIGHT, HRSID, PASTIS, WHU-Stereo, SEVIR, LaSeRS</b></summary>
+<summary><b>More examples: Open-Canopy, BRIGHT, HRSID, PASTIS, WHU-Stereo, SEVIR, LaSeRS</b></summary>
 
-**OpenEarthMap.** Land cover from six labeled tiles (`oem-few`) and from all labels (`oem-full`).
+**Open-Canopy.** Canopy height next to the published PVTv2 model (predictions released by the Open-Canopy authors). PVTv2 underestimates the stand of tall trees and overestimates the sparse woodland.
 
-<p align="center"><img src="assets/qualitative/oem.jpg" width="100%" alt="OpenEarthMap examples"></p>
+<p align="center"><img src="assets/qualitative/open-canopy.jpg" width="100%" alt="Open-Canopy examples"></p>
 
 **BRIGHT.** Building damage after the Libya flood and the Hawaii wildfire, from a pre-event optical image and a post-event SAR image.
 
@@ -148,9 +148,7 @@ The 16 models of the main results, one per task and label setting, are on [Huggi
 | LaSeRS | full | 78.68 | 79.67 | 13.1 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lasers-full) · [training](train/lasers-full) |
 | CityNav | full | 62.38 | 62.47 | 6.8 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/citynav-full) · [training](train/citynav-full) |
 
-"Paper" and "Released" are hidden-test scores of the model in the paper and of the released weights, with the metrics of the Results table. The released models were retrained from scratch with the code in `train/` on one NVIDIA GB200 GPU with fixed seeds, and 15 of the 16 are within 1 point of the paper. Few-label BRIGHT varies more between runs, because GPU training is not bit-wise deterministic and its ten rounds of self-training from 14 labeled pairs amplify small numerical differences.
-
-The harness and verifier of the 10 tasks will be released soon.
+"Paper" and "Released" are hidden-test scores of the model in the paper and of the released weights, with the metrics of the Results table. Each released model was retrained from scratch with the code in `train/` on one NVIDIA GB200 GPU with fixed seeds; the table gives its training time. Few-label BRIGHT varies more between runs, because GPU training is not bit-wise deterministic and its ten rounds of self-training from 14 labeled pairs amplify small numerical differences.
 
 ## License
 

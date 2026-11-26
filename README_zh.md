@@ -47,28 +47,28 @@
 
 - 在 **5 类、10 个遥感任务**上，智能体在 12 小时内构建的模型**在每个任务上都超过了此前的最好水平**，对比的已发表方法超过 1,000 个。
 - 只用 **0.2–4.3% 的训练标注**，模型就达到了此前最好水平（使用全部标注）的 72–108%。
-- 只用**单张 GPU**，智能体仍在 10 个任务中的 8 个上超过此前的最好水平；而且**更强的智能体构建出更强的模型**，遥感模型会随智能体一起进步。
+- 只用**单张 GPU**，智能体也在 10 个任务中的 8 个上超过此前的最好水平；而且**更强的智能体构建出更强的模型**，遥感模型会随智能体一起进步。
 
 ## 结果
 
-GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测试集上的分数。少标注模型后面的括号是它保留的训练标注比例。↓ 表示越低越好。
+GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测试集上的分数。括号里，少标注模型给出它保留的训练标注比例，全标注模型给出它领先此前最好水平（SOTA）的幅度。↓ 表示越低越好。
 
 | 基准 | 任务 | 指标 | RSI4EO，少标注 | RSI4EO，全标注 | 此前最好水平 |
 |---|---|---|---:|---:|---|
-| OpenEarthMap | 土地覆盖制图 | mIoU | 60.0 (0.2%) | **71.6** | 67.5 (PyramidMamba) |
-| BRIGHT | 建筑损毁评估，光学 + SAR | mIoU | 49.4 (0.5%) | **71.6** | 68.9 (ensemble) |
-| HRSID | SAR 船只实例分割 | mask AP | 50.2 (1.2%) | **68.7** | 63.9 (LFG-Net, GCIE-Net) |
-| PASTIS | 作物类型制图，Sentinel-2 时间序列 | mIoU | 50.1 (1.4%) | **69.7** | 67.1 (Exchanger + Mask2Former) |
-| Open-Canopy | 冠层高度估计 | MAE (m) ↓ | 2.72 (1.5%) | **2.44** | 2.52 (PVTv2) |
-| WHU-Stereo | 立体匹配 | D1 (%) ↓ | | **8.95** | 10.00 (Meta-MRGE) |
-| SEVIR | 降水临近预报 | CSI-M | | **47.61** | 45.21 (SimCast) |
-| LRS-GRO | 大幅影像视觉问答，免训练 | accuracy | **65.8** (4.3%) | 65.7 | 61.0 (GazeEarth) |
-| LaSeRS | 语言引导分割 | gIoU | | **78.7** | 70.5 (FIRM-4B) |
-| CityNav | 语言引导的空中导航 | SR (%) | | **62.38** | 37.77 (GeoReasoner) |
+| [OpenEarthMap](https://openaccess.thecvf.com/content/WACV2023/html/Xia_OpenEarthMap_A_Benchmark_Dataset_for_Global_High-Resolution_Land_Cover_Mapping_WACV_2023_paper.html) | 土地覆盖制图 | mIoU | 60.0 (0.2%) | **71.6** (+4.1) | 67.5 ([PyramidMamba](https://arxiv.org/abs/2406.10828)) |
+| [BRIGHT](https://doi.org/10.5194/essd-17-6217-2025) | 建筑损毁评估，光学 + SAR | mIoU | 49.4 (0.5%) | **71.6** (+2.7) | 68.9 ([ensemble](https://doi.org/10.5194/essd-17-6217-2025)) |
+| [HRSID](https://doi.org/10.1109/ACCESS.2020.3005861) | SAR 船只实例分割 | mask AP | 50.2 (1.2%) | **68.7** (+4.8) | 63.9 ([LFG-Net](https://github.com/Evarray/LFG-Net), [GCIE-Net](https://www.mdpi.com/2072-4292/18/15/2512)) |
+| [PASTIS](https://doi.org/10.1109/ICCV48922.2021.00483) | 作物类型制图，Sentinel-2 时间序列 | mIoU | 50.1 (1.4%) | **69.7** (+2.6) | 67.1 ([Exchanger + Mask2Former](https://arxiv.org/abs/2305.02086)) |
+| [Open-Canopy](https://openaccess.thecvf.com/content/CVPR2025/html/Fogel_Open-Canopy_Towards_Very_High_Resolution_Forest_Monitoring_CVPR_2025_paper.html) | 冠层高度估计 | MAE (m) ↓ | 2.72 (1.5%) | **2.44** (−0.08) | 2.52 ([PVTv2](https://doi.org/10.1007/s41095-022-0274-8)) |
+| [WHU-Stereo](https://doi.org/10.1109/TGRS.2023.3245205) | 立体匹配 | D1 (%) ↓ |  | **8.95** (−1.05) | 10.00 ([Meta-MRGE](https://doi.org/10.1016/j.isprsjprs.2026.03.017)) |
+| [SEVIR](https://proceedings.neurips.cc/paper/2020/hash/fa78a16157fed00d7a80515818432169-Abstract.html) | 降水临近预报 | CSI-M |  | **47.61** (+2.40) | 45.21 ([SimCast](https://arxiv.org/abs/2510.07953)) |
+| [LRS-GRO](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html) | 大幅影像视觉问答，免训练 | accuracy | 65.8 (4.3%) | **65.7** (+4.7) | 61.0 ([GazeEarth](https://arxiv.org/abs/2609.31747)) |
+| [LaSeRS](https://arxiv.org/abs/2512.20013) | 语言引导分割 | gIoU |  | **78.7** (+8.2) | 70.5 ([FIRM-4B](https://arxiv.org/abs/2608.13980)) |
+| [CityNav](https://arxiv.org/abs/2406.14240) | 语言引导的空中导航 | SR (%) |  | **62.38** (+24.61) | 37.77 ([GeoReasoner](https://arxiv.org/abs/2610.41446)) |
 
 - **领先幅度大。** 使用全部标注时，在 CityNav 上成功率领先此前最好水平 24.6 个点，在 LaSeRS 上领先 8.2 gIoU。在 LRS-GRO 上，智能体不训练任何参数，围绕冻结的 Qwen3-VL-8B 搭建的管线就超过了所有已发表方法。
 - **标注少。** 在 OpenEarthMap 上，6 张有标注的图（0.2%）就达到 60.0 mIoU；在 LRS-GRO 上，114 个已作答的问题与全部 2,656 个效果相当。
-- **成本低。** 一次全标注运行的模型调用费用为 40 到 191 美元，而专家手工开发要几周到几个月。只用单张 H100 GPU，GPT-6.1-Sol 仍在 10 个任务中的 8 个上超过此前的最好水平。
+- **成本低。** 一次全标注运行的模型调用费用为 40 到 191 美元，而专家手工开发要几周到几个月。只用单张 H100 GPU，GPT-6.1-Sol 也在 10 个任务中的 8 个上超过此前的最好水平。
 
 **更强的智能体构建出更强的模型。** 9 个智能体在只有 6 张标注的 OpenEarthMap 上，用相同的 harness、verifier 和 12 小时预算（测试集 mIoU；起始管线为 34.0）：
 
@@ -80,22 +80,22 @@ GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测�
 
 ## 效果示例
 
-发布的全标注模型在测试样本上的预测。
+发布的模型在测试样本上的预测。
 
-**Open-Canopy。** 冠层高度估计，旁边是已发表的 PVTv2 模型的预测（由 Open-Canopy 作者公开）。PVTv2 低估了高大林分，高估了稀疏林地。
+**OpenEarthMap。** 只用 6 张标注图（`oem-few`）和使用全部标注（`oem-full`）的土地覆盖制图。
 
-<p align="center"><img src="assets/qualitative/open-canopy.jpg" width="100%" alt="open-canopy"></p>
+<p align="center"><img src="assets/qualitative/oem.jpg" width="100%" alt="oem"></p>
 
 **LRS-GRO。** 关于大幅影像中小目标的问题，旁边是已发表的 GazeEarth 方法的回答。
 
 <p align="center"><img src="assets/qualitative/lrs-gro.jpg" width="100%" alt="lrs-gro"></p>
 
 <details>
-<summary><b>更多示例：OpenEarthMap、BRIGHT、HRSID、PASTIS、WHU-Stereo、SEVIR、LaSeRS</b></summary>
+<summary><b>更多示例：Open-Canopy、BRIGHT、HRSID、PASTIS、WHU-Stereo、SEVIR、LaSeRS</b></summary>
 
-**OpenEarthMap。** 只用 6 张标注图（`oem-few`）和使用全部标注（`oem-full`）的土地覆盖制图。
+**Open-Canopy。** 冠层高度估计，旁边是已发表的 PVTv2 模型的预测（由 Open-Canopy 作者公开）。PVTv2 低估了高大林分，高估了稀疏林地。
 
-<p align="center"><img src="assets/qualitative/oem.jpg" width="100%" alt="oem"></p>
+<p align="center"><img src="assets/qualitative/open-canopy.jpg" width="100%" alt="open-canopy"></p>
 
 **BRIGHT。** 利比亚洪水和夏威夷山火后的建筑损毁，输入是灾前光学影像和灾后 SAR 影像。
 
@@ -148,9 +148,7 @@ GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测�
 | LaSeRS | 全标注 | 78.68 | 79.67 | 13.1 | [权重](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lasers-full) · [训练代码](train/lasers-full) |
 | CityNav | 全标注 | 62.38 | 62.47 | 6.8 | [权重](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/citynav-full) · [训练代码](train/citynav-full) |
 
-"论文"和"发布"分别是论文中的模型和发布的权重在隐藏测试集上的分数，指标同结果表。发布的模型都用 `train/` 中的代码在一张 NVIDIA GB200 GPU 上、以固定随机种子从零重新训练，16 个中有 15 个与论文相差在 1 个点以内。少标注 BRIGHT 在不同运行之间波动较大：GPU 训练不是逐位确定的，而它从 14 对标注出发做 10 轮自训练，会放大微小的数值差异。
-
-10 个任务的 harness 和 verifier 即将发布。
+"论文"和"发布"分别是论文中的模型和发布的权重在隐藏测试集上的分数，指标同结果表。每个发布的模型都用 `train/` 中的代码在一张 NVIDIA GB200 GPU 上、以固定随机种子从零重新训练，用时见表。少标注 BRIGHT 在不同运行之间波动较大：GPU 训练不是逐位确定的，而它从 14 对标注出发做 10 轮自训练，会放大微小的数值差异。
 
 ## 许可
 
