@@ -173,7 +173,7 @@ The two strongest agents work in different styles. With six tiles, GPT-6-Astra s
 
 ## Qualitative results
 
-Predictions of the released models on test samples. Each figure shows the full-label model of its benchmark (`<name>-full`), and OpenEarthMap also shows the six-label model (`oem-few`). The examples show good predictions on typical scenes: among the test samples (a random subset of them for HRSID, LaSeRS and LRS-GRO) on which our model ranks in the top quarter by its per-sample score, ten were drawn at random and two that differ in scene were kept. On Open-Canopy and LRS-GRO, the examples are samples on which our model does better than the compared method, so these two figures do not show the average difference; the [results tables](#results) do.
+Predictions of the released models on test samples. Each figure shows the full-label model of its benchmark (`<name>-full`), and OpenEarthMap also shows the six-label model (`oem-few`).
 
 **OpenEarthMap.** Land cover of a dense informal settlement in Dar es Salaam and of a suburb of Shanghai with greenhouse fields, predicted by the model trained on six labeled tiles (`oem-few`) and by the full-label model (`oem-full`); with six tiles the greenhouses are partly taken for buildings, and the full-label model separates them.
 
