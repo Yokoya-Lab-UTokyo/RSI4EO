@@ -26,9 +26,9 @@ SMOKE_TEST=1 RECIPE=$PWD WORK=... OUT=... bash train.sh
 
 ## 方法
 
-- **稠密预测的学生模型**（`code/train_semi.py`）：光学 DINO 特征（冻结），训练的光学 ResNet-18 和 SAR 编码器（ResNet，后来换成 Swin-T），以及学习得到的多尺度损毁解码器。每一轮在有标注的图像对和该轮教师模型给出的概率上训练（置信度阈值；后几轮使用建筑/损毁的层级目标）。
+- **稠密预测的学生模型**（`code/train_semi.py`）：冻结的 DINOv3 ViT-L/16 SAT-493M 光学特征，训练的光学 ResNet-18 和 SAR 编码器（ResNet，后来换成 Swin-T），以及学习得到的多尺度损毁解码器。每一轮在有标注的图像对和该轮教师模型给出的概率上训练（置信度阈值；后几轮使用建筑/损毁的层级目标）。
 - **定位器**（`code/train_localizer.py`）：基于 DINOv2 的光学建筑检测器，在第 2 轮训练一次，之后每一轮的教师模型都复用它。
-- **建筑级分类器**（`code/train_objects.py`）：在每个预测出的建筑及其周边范围内，对成对的光学/SAR DINO 特征和 CNN 特征做池化。它的 SAR transformer 是一份 DINOv2 的拷贝，在无标注的图像对上与光学的那一份对齐（`code/pretrain_dino_sar.py`，6,000 步）；最终权重是三次训练的平均（0.25 / 0.25 / 0.5）。
+- **建筑级分类器**（`code/train_objects.py`）：在每个预测出的建筑及其周边范围内，对成对的光学/SAR DINOv2 特征和 CNN 特征做池化。它的 SAR transformer 是一份 DINOv2 的拷贝，在无标注的图像对上与光学的那一份对齐（`code/pretrain_dino_sar.py`，6,000 步）；最终权重是三次训练的平均（0.25 / 0.25 / 0.5）。
 - **教师模型**（`configs/teacher_round1..10.json`、`code/predict_advanced.py`）：集成，带翻转和旋转、可选的多尺度、类别权重，用定位器判断是否有建筑，用建筑级分类器判断损毁等级。
 
 最初的几次自训练（第 1 轮和第 2 轮）使用开发它们时的代码版本，在 `stages/semi_*/` 中；其余全部使用 `code/`。各次训练在后续步骤会读取的最后一个快照之后停止；学习率调度只取决于 `--iters` / `--schedule-iters`，所以前面的步不受影响。

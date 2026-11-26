@@ -31,13 +31,13 @@ the same `WORK`.
 
 ## Method
 
-- **Dense student** (`code/train_semi.py`): optical DINO features (frozen), trained optical ResNet-18
+- **Dense student** (`code/train_semi.py`): frozen DINOv3 ViT-L/16 SAT-493M optical features, trained optical ResNet-18
   and SAR encoder (ResNet, later Swin-T), learned multiscale damage decoder. Each round it trains on
   the labelled pairs and on the probabilities of that round's teacher (confidence threshold,
   hierarchical building/damage targets in later rounds).
 - **Localizer** (`code/train_localizer.py`): DINOv2 optical building detector, trained once in
   round 2 and reused by every later teacher.
-- **Building-level classifier** (`code/train_objects.py`): pools paired optical/SAR DINO features
+- **Building-level classifier** (`code/train_objects.py`): pools paired optical/SAR DINOv2 features
   and CNN features over each predicted building and its surroundings. Its SAR transformer is a
   DINOv2 copy aligned to the optical one on the unlabelled pairs (`code/pretrain_dino_sar.py`,
   6,000 steps); the final weights average three runs (0.25 / 0.25 / 0.5).
