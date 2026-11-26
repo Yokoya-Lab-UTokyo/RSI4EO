@@ -171,6 +171,76 @@ OpenEarthMap 报告的是官方验证集上 8 个类别的 mIoU：它的测试�
 
 最强的两个智能体工作风格不同。在 6 个图块的设定下，GPT-6-Astra 沿着一条很深的自训练谱系向 verifier 提交了 342 条管线，而 Claude-Opus-5.5 以更少、更大的步子提交了 43 条。6 个图块时 GPT-6-Astra 领先，300 个图块时 Claude-Opus-5.5 领先；从 600 个图块起，两者的分数相差不到一个点。
 
+## 效果示例
+
+发布的模型在测试样本上的预测。每张图用该基准的全标注模型（`<名字>-full`），OpenEarthMap 另外放了 6 个标注图块的模型（`oem-few`）。这些例子展示的是典型场景上预测得好的情况：在我们的模型单个样本分数排进前四分之一的测试样本中（HRSID、LaSeRS 和 LRS-GRO 是在随机抽取的一部分测试样本中），随机抽 10 个，再从中留下场景不同的 2 个。Open-Canopy 和 LRS-GRO 的例子是我们的模型比对比方法做得好的样本，所以这两张图不代表平均差距，平均差距见[结果表](#结果)。
+
+**OpenEarthMap。** 达累斯萨拉姆密集的非正规住区和上海城郊带大棚农田的住区的土地覆盖，分别由用 6 个有标注图块训练的模型（`oem-few`）和全标注模型（`oem-full`）预测；只用 6 个图块时大棚有一部分被当成建筑，全标注模型能把它们分开。
+
+<p align="center">
+  <img src="assets/qualitative/oem.jpg" width="100%" alt="OpenEarthMap examples">
+</p>
+
+**BRIGHT。** 利比亚洪水和夏威夷山火之后建筑的损毁等级，由灾前光学影像和灾后 SAR 影像预测。
+
+<p align="center">
+  <img src="assets/qualitative/bright.jpg" width="100%" alt="BRIGHT examples">
+</p>
+
+**HRSID。** SAR 影像中的船舶实例：贴着码头停靠、和港口强散射混在一起的大船，以及散布在近岸水域的 9 艘小船。
+
+<p align="center">
+  <img src="assets/qualitative/hrsid.jpg" width="100%" alt="HRSID examples">
+</p>
+
+**PASTIS。** 由 Sentinel-2 时间序列得到的作物类型图，一个场景是作物种类多的大块规整地块，另一个是草场、高粱和油菜交错的不规则地块；最后一列标出分错的像素。
+
+<p align="center">
+  <img src="assets/qualitative/pastis.png" width="100%" alt="PASTIS examples">
+</p>
+
+**Open-Canopy。** 一片含高大林分的茂密林地和一片稀疏林地的冠层高度，旁边是已发表的 PVTv2 模型的预测（取自 Open-Canopy 作者官方公开的预测）；PVTv2 低估了高大林分，在稀疏林地上估高。
+
+<p align="center">
+  <img src="assets/qualitative/open-canopy.jpg" width="100%" alt="Open-Canopy examples">
+</p>
+
+**WHU-Stereo。** 由高分七号立体像对得到的视差：英德一处有树林和水田的村落，昆明一处高速公路旁的村落；最后一列标出误差超过 3 像素的像素。
+
+<p align="center">
+  <img src="assets/qualitative/whu-stereo.jpg" width="100%" alt="WHU-Stereo examples">
+</p>
+
+**SEVIR。** 提前 30 分钟和 60 分钟的天气雷达 VIL 预报，一个是带孤立强对流单体的带状雨带，另一个是形状不规则的块状风暴系统。
+
+<p align="center">
+  <img src="assets/qualitative/sevir.jpg" width="100%" alt="SEVIR examples">
+</p>
+
+**LRS-GRO。** 关于大幅影像中小目标的两道题，一道问冷却塔外表的颜色，一道问飞机是否在滑行；旁边是已发表的 GazeEarth 方法的答案，取自其官方公开的逐题预测。
+
+<p align="center">
+  <img src="assets/qualitative/lrs-gro.jpg" width="100%" alt="LRS-GRO examples">
+</p>
+
+**LaSeRS。** 按自由文本查询做分割：一条隐式查询，问两座冷却塔中哪座在排放蒸汽；一条查询同时要找港口里的货船和储罐。
+
+<p align="center">
+  <img src="assets/qualitative/lasers.jpg" width="100%" alt="LaSeRS examples">
+</p>
+
+**数据集和影像许可。** 图中的样本来自以下数据集，再使用时请引用原论文。
+
+- OpenEarthMap（[Xia et al., WACV 2023](https://openaccess.thecvf.com/content/WACV2023/html/Xia_OpenEarthMap_A_Benchmark_Dataset_for_Global_High-Resolution_Land_Cover_Mapping_WACV_2023_paper.html)）：标注以 CC BY-NC-SA 4.0 发布；影像的许可按区域不同，见 [open-earth-map.org/attribution](https://open-earth-map.org/attribution.html)。图中只用了该页写明影像许可的区域。
+- BRIGHT（[Chen et al., ESSD 2025](https://doi.org/10.5194/essd-17-6217-2025)）：CC BY 4.0（Zenodo 版）；光学影像来自 Maxar。
+- HRSID（[Wei et al., IEEE Access 2020](https://doi.org/10.1109/ACCESS.2020.3005861)）：未写明许可。
+- PASTIS（[Garnot and Landrieu, ICCV 2021](https://doi.org/10.1109/ICCV48922.2021.00483)）：CC BY 4.0；含经过处理的 Copernicus Sentinel 数据。
+- Open-Canopy（[Fogel et al., CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/html/Fogel_Open-Canopy_Towards_Very_High_Resolution_Forest_Monitoring_CVPR_2025_paper.html)）：Etalab Open License 2.0；PVTv2 的预测取自 Open-Canopy 作者公开的版本。
+- WHU-Stereo（[Li et al., IEEE TGRS 2023](https://doi.org/10.1109/TGRS.2023.3245205)）：未写明许可。
+- SEVIR（[Veillette et al., NeurIPS 2020](https://proceedings.neurips.cc/paper/2020/hash/fa78a16157fed00d7a80515818432169-Abstract.html)）：AWS 开放数据，使用不受限制。
+- LRS-GRO（[Liu et al., CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html)）：未写明许可；GazeEarth 的答案取自 GazeEarth（[Zhang et al., 2026](https://arxiv.org/abs/2609.31747)）公开的逐题预测。
+- LaSeRS（[Xin et al., CVPR 2026](https://arxiv.org/abs/2512.20013)）：Apache-2.0；影像来自多个源数据集。
+
 ## 分析
 
 **递归由智能体自己构建。** 在 6 个有标注图块的 OpenEarthMap 上，GPT-6-Astra 借助 verifier 选定编码器，用当前最好的模型给 4,194 个无标注图块打伪标签，然后进行了八代自训练，每一代都由 verifier 见过的最好管线来教。Verifier 分数每一代都在上升，从 56.7 升到 61.9 mIoU，远高于只用 6 个图块训练的最好模型的 53.0。在后几代中，智能体编写的控制脚本会根据 verifier 的记录挑选教师模型并自动启动下一代，于是递归从模型本身延伸到了改进模型的流程。BRIGHT、HRSID 和 Open-Canopy 的少标注运行也走到了类似的教师–学生循环，而任务说明并没有要求这样做。
@@ -197,6 +267,7 @@ OpenEarthMap 报告的是官方验证集上 8 个类别的 mIoU：它的测试�
 - Hugging Face 上的**模型权重**：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。两个 OpenEarthMap 模型（`oem-few`、`oem-full`）沿用 OpenEarthMap 数据的许可，以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布。两个 LRS-GRO 文件夹只有代码和配置。
 - **DINOv3。** 有 11 个模型在推理时用到 DINOv3 ViT-L/16 SAT-493M（`bright-few`、`bright-full`、`citynav-full`、`hrsid-few`、`hrsid-full`、`lasers-full`、`ocanopy-few`、`ocanopy-full`、`oem-full`、`pastis-full`、`whustereo-full`），使用时还须遵守 [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)，各自的文件夹中附有许可原文。
 - 其他预训练模型（DINOv2、Qwen3-VL、SAM 2.1、ResNet 等）和数据集沿用各自的许可。数据集请从其原始来源获取。
+- `assets/qualitative/` 中的**效果图**展示的是各基准数据集的样本，影像沿用[效果示例](#效果示例)一节列出的数据集许可。
 
 ## 引用
 

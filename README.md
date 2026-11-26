@@ -171,6 +171,76 @@ Every agent raises the starter, by up to 26.0 mIoU. The four strongest arrive in
 
 The two strongest agents work in different styles. With six tiles, GPT-6-Astra submits 342 pipelines to the verifier along a deep self-training lineage, whereas Claude-Opus-5.5 submits 43 in fewer and larger steps. GPT-6-Astra leads with six tiles and Claude-Opus-5.5 with 300 tiles, and from 600 tiles upward, their scores lie within one point of each other.
 
+## Qualitative results
+
+Predictions of the released models on test samples. Each figure shows the full-label model of its benchmark (`<name>-full`), and OpenEarthMap also shows the six-label model (`oem-few`). The examples show good predictions on typical scenes: among the test samples (a random subset of them for HRSID, LaSeRS and LRS-GRO) on which our model ranks in the top quarter by its per-sample score, ten were drawn at random and two that differ in scene were kept. On Open-Canopy and LRS-GRO, the examples are samples on which our model does better than the compared method, so these two figures do not show the average difference; the [results tables](#results) do.
+
+**OpenEarthMap.** Land cover of a dense informal settlement in Dar es Salaam and of a suburb of Shanghai with greenhouse fields, predicted by the model trained on six labeled tiles (`oem-few`) and by the full-label model (`oem-full`); with six tiles the greenhouses are partly taken for buildings, and the full-label model separates them.
+
+<p align="center">
+  <img src="assets/qualitative/oem.jpg" width="100%" alt="OpenEarthMap examples">
+</p>
+
+**BRIGHT.** Damage levels of buildings after the Libya flood and the Hawaii wildfire, predicted from a pre-event optical image and a post-event SAR image.
+
+<p align="center">
+  <img src="assets/qualitative/bright.jpg" width="100%" alt="BRIGHT examples">
+</p>
+
+**HRSID.** Ship instances in SAR images: large ships moored along a quay among strong returns from the port, and nine small ships scattered over coastal waters.
+
+<p align="center">
+  <img src="assets/qualitative/hrsid.jpg" width="100%" alt="HRSID examples">
+</p>
+
+**PASTIS.** Crop types mapped from a Sentinel-2 time series, for large regular parcels with many crops and for irregular parcels of meadow, sorghum and rapeseed; the last column marks the wrongly classified pixels.
+
+<p align="center">
+  <img src="assets/qualitative/pastis.png" width="100%" alt="PASTIS examples">
+</p>
+
+**Open-Canopy.** Canopy height of a dense forest with a stand of tall trees and of a sparse woodland, next to the predictions of the published PVTv2 model as released by the Open-Canopy authors; PVTv2 underestimates the tall stand and overestimates the sparse woodland.
+
+<p align="center">
+  <img src="assets/qualitative/open-canopy.jpg" width="100%" alt="Open-Canopy examples">
+</p>
+
+**WHU-Stereo.** Disparity from Gaofen-7 stereo pairs over a village with woods and paddy fields in Yingde and a village beside a highway in Kunming; the last column marks pixels whose error exceeds 3 pixels.
+
+<p align="center">
+  <img src="assets/qualitative/whu-stereo.jpg" width="100%" alt="WHU-Stereo examples">
+</p>
+
+**SEVIR.** Weather-radar VIL forecast 30 and 60 minutes ahead, for a rain band with an isolated convective cell and for an irregular storm system.
+
+<p align="center">
+  <img src="assets/qualitative/sevir.jpg" width="100%" alt="SEVIR examples">
+</p>
+
+**LRS-GRO.** Two questions about small objects in large images, on the color of a cooling tower and on whether an aircraft is taxiing, next to the answers of the published GazeEarth method taken from its officially released per-question predictions.
+
+<p align="center">
+  <img src="assets/qualitative/lrs-gro.jpg" width="100%" alt="LRS-GRO examples">
+</p>
+
+**LaSeRS.** Segmentation from free-form queries: an implicit query that asks which of two cooling towers releases steam, and a query that asks for both a cargo ship and the storage tanks of a port.
+
+<p align="center">
+  <img src="assets/qualitative/lasers.jpg" width="100%" alt="LaSeRS examples">
+</p>
+
+**Datasets and image licenses.** The figures show samples of the following datasets. Please cite the original papers when reusing them.
+
+- OpenEarthMap ([Xia et al., WACV 2023](https://openaccess.thecvf.com/content/WACV2023/html/Xia_OpenEarthMap_A_Benchmark_Dataset_for_Global_High-Resolution_Land_Cover_Mapping_WACV_2023_paper.html)): labels under CC BY-NC-SA 4.0; the imagery licenses differ by region and are listed at [open-earth-map.org/attribution](https://open-earth-map.org/attribution.html). The figure uses only regions whose imagery license is stated there.
+- BRIGHT ([Chen et al., ESSD 2025](https://doi.org/10.5194/essd-17-6217-2025)): CC BY 4.0 (Zenodo release); the optical imagery is from Maxar.
+- HRSID ([Wei et al., IEEE Access 2020](https://doi.org/10.1109/ACCESS.2020.3005861)): no license stated.
+- PASTIS ([Garnot and Landrieu, ICCV 2021](https://doi.org/10.1109/ICCV48922.2021.00483)): CC BY 4.0; contains modified Copernicus Sentinel data.
+- Open-Canopy ([Fogel et al., CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/html/Fogel_Open-Canopy_Towards_Very_High_Resolution_Forest_Monitoring_CVPR_2025_paper.html)): Etalab Open License 2.0; the PVTv2 predictions are those released by the Open-Canopy authors.
+- WHU-Stereo ([Li et al., IEEE TGRS 2023](https://doi.org/10.1109/TGRS.2023.3245205)): no license stated.
+- SEVIR ([Veillette et al., NeurIPS 2020](https://proceedings.neurips.cc/paper/2020/hash/fa78a16157fed00d7a80515818432169-Abstract.html)): Registry of Open Data on AWS, no restrictions on use.
+- LRS-GRO ([Liu et al., CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html)): no license stated; the GazeEarth answers come from the per-question predictions released with GazeEarth ([Zhang et al., 2026](https://arxiv.org/abs/2609.31747)).
+- LaSeRS ([Xin et al., CVPR 2026](https://arxiv.org/abs/2512.20013)): Apache-2.0; its images come from several source datasets.
+
 ## Analysis
 
 **The agent builds the recursion itself.** With six labeled OpenEarthMap tiles, GPT-6-Astra chooses an encoder with the verifier, pseudo-labels the 4,194 unlabeled tiles with its best model, and runs eight generations of self-training, each taught by the best pipeline the verifier has seen. The verifier score rises in every generation, from 56.7 to 61.9 mIoU, well above the 53.0 of the best model trained on the six tiles alone. In the later generations, controller scripts written by the agent select the teacher from the verifier log and launch the next generation on their own, so the recursion extends from the model to the procedure that improves it. The few-label runs on BRIGHT, HRSID and Open-Canopy arrive at similar teacher–student loops, and no instruction asks for them.
@@ -197,6 +267,7 @@ The two strongest agents work in different styles. With six tiles, GPT-6-Astra s
 - **Model weights** on Hugging Face: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The two OpenEarthMap models (`oem-few`, `oem-full`) follow the license of the OpenEarthMap data and are released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The two LRS-GRO folders hold code and configuration only.
 - **DINOv3.** Eleven models use DINOv3 ViT-L/16 SAT-493M at inference (`bright-few`, `bright-full`, `citynav-full`, `hrsid-few`, `hrsid-full`, `lasers-full`, `ocanopy-few`, `ocanopy-full`, `oem-full`, `pastis-full`, `whustereo-full`); their use is also subject to the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md), and each of their folders includes a copy.
 - Other pretrained models (DINOv2, Qwen3-VL, SAM 2.1, ResNet and others) and the datasets keep their own licenses. Obtain the datasets from their original sources.
+- **Figures** in `assets/qualitative/` show samples of the benchmark datasets; the imagery keeps the dataset licenses listed under [Qualitative results](#qualitative-results).
 
 ## Citation
 
