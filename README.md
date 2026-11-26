@@ -27,7 +27,7 @@
 </div>
 
 > [!NOTE]
-> **The 16 models of the paper and the code to train each of them from scratch on a single GPU are released.** See [Models](#models).
+> **The 16 models of the paper are released, with the code that trains each of them from scratch on a single GPU (the two LRS-GRO pipelines need no training).** See [Models](#models).
 > This is an ongoing project: we are scaling up the experiments to more EO tasks and agents and will update the paper with the results.
 
 <p align="center">
@@ -40,7 +40,7 @@ RSI4EO casts any EO task as a harness and a verifier. The harness defines what t
 
 ## News
 
-- **2026-11-26**: Released the 16 models of the main results on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with their inference code and the code to train each of them from scratch ([`train/`](train)).
+- **2026-11-26**: Released the 16 models of the main results on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with their inference code and the code to train each of them from scratch ([`train/`](train)); the two LRS-GRO pipelines need no training.
 - **2026-10-13**: The first version of the paper is on [arXiv](https://arxiv.org/abs/2610.18845).
 
 ## Highlights
@@ -84,7 +84,7 @@ BRIGHT and PASTIS count the background as a class. LRS-GRO, LaSeRS and CityNav c
 
 ## Models
 
-The 16 models of the main results, one for each task and label setting, are on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO) with their inference code, and the code that trains each of them from scratch on a single GPU is in [`train/`](train). Each folder has its own README with the inputs, the steps, the time and memory on one GPU, and the command to run.
+The 16 models of the main results, one for each task and label setting, are on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO) with their inference code, and the code that trains each of them from scratch on a single GPU is in [`train/`](train); for the two training-free LRS-GRO pipelines it only assembles the pipeline. Each folder has its own README with the inputs, the steps, the time and memory on one GPU, and the command to run.
 
 | Task | Labels | Metric | Paper | Released model | Difference | Training on one GPU (GPU·h) | Weights and inference code | Training code |
 |---|---|---|---:|---:|---:|---:|---|---|
@@ -109,7 +109,7 @@ The 16 models of the main results, one for each task and label setting, are on [
 
 ## Reproducibility
 
-Every released model was trained again from scratch with the code in `train/`, on a single GPU and with fixed random seeds, and scored on the hidden test set by the grader of its task. The released weights are the weights of this run, not those of the run in the paper. 14 of the 16 released models are within 1 point of the paper, and the two LRS-GRO pipelines, which use the frozen Qwen3-VL-8B, give the paper's score exactly. The largest difference is on few-label BRIGHT: GPU training is not bit-wise deterministic, and its ten rounds of self-training from 14 labelled pairs amplify small numerical differences, mainly in how buildings are split into the three damage levels. Few-label PASTIS, which also trains through many rounds of self-training from 20 labelled series, is 1.75 mIoU below the paper.
+Every released model except the two training-free LRS-GRO pipelines was trained again from scratch with the code in `train/`, on a single GPU and with fixed random seeds, and all 16 were scored on the hidden test set by the grader of their task. The released weights are the weights of this run, not those of the run in the paper. 14 of the 16 released models are within 1 point of the paper, and the two LRS-GRO pipelines, which use the frozen Qwen3-VL-8B, give the paper's score exactly. The largest difference is on few-label BRIGHT: GPU training is not bit-wise deterministic, and its ten rounds of self-training from 14 labelled pairs amplify small numerical differences, mainly in how buildings are split into the three damage levels. Few-label PASTIS, which also trains through many rounds of self-training from 20 labelled series, is 1.75 mIoU below the paper.
 
 ## Results
 
