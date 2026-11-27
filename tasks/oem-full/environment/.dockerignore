@@ -1,0 +1,6 @@
+# The self-check sidecar is its own build context. Keeping it out of this one is what
+# keeps the validation labels out of the agent image.
+evaluator/
+**/__pycache__/
+**/*.pyc
+.env*

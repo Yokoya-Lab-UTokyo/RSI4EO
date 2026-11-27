@@ -1,0 +1,14 @@
+bata-explosion_00000050
+beirut-explosion_00000031
+congo-volcano_00000093
+haiti-earthquake_00000032
+hawaii-wildfire_00000032
+la_palma-volcano_00000573
+libya-flood_00000034
+marshall-wildfire_00000035
+mexico-hurricane_00000009
+morocco-earthquake_00000127
+myanmar-hurricane_00000087
+noto-earthquake_00000037
+turkey-earthquake_00000430
+ukraine-conflict_00000289

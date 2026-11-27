@@ -1,0 +1,1 @@
+# none: every training episode comes with its human-flown trajectory

@@ -1,0 +1,35 @@
+# Layered by Harbor on top of its own build template (hidden-validation variant).
+#
+# `main` MUST keep that name. Neither service may declare `networks` or `network_mode`:
+# Harbor then puts both in its egress-control network namespace, which is what makes
+# `no-network` hold AND lets `main` reach the evaluator on 127.0.0.1.
+services:
+  main:
+    # PyTorch DataLoader workers pass batches through /dev/shm; Docker's 64 MB default kills them.
+    shm_size: "32gb"
+    depends_on:
+      evaluator:
+        condition: service_healthy
+    volumes:
+      - submissions:/app/submissions
+
+  # Holds the validation images and annotations, and runs submitted pipelines on them the
+  # way the grader does, so it needs the GPUs and the shared memory too. Shares one volume
+  # (read-only here) and the network namespace with `main`, and nothing else.
+  evaluator:
+    build:
+      context: ./evaluator
+    init: true
+    shm_size: "32gb"
+    volumes:
+      - submissions:/app/submissions:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  submissions: {}

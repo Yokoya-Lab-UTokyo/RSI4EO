@@ -1,0 +1,8 @@
+# Grading-side overlay. Do not add `networks` or `network_mode`. The test set is bound
+# read-only from the host (about 45 GB).
+services:
+  main:
+    shm_size: "32gb"
+    volumes:
+      - ${RSI4EO_MOUNTS:?run build.py first}/sevir/heldout/inputs:/tests/heldout/inputs:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/sevir/heldout/labels:/tests/heldout/labels:ro

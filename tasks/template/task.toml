@@ -1,0 +1,66 @@
+schema_version = "1.4"
+
+# TEMPLATE: every value marked FILL is yours to set. The other values are the ones the paper's
+# tasks use; keep them unless your task needs something else, and keep instruction.md and
+# common/task_config.py in agreement with what you set here.
+
+[task]
+name = "your-org/your_task_name"                       # FILL
+description = """
+FILL: one paragraph for people browsing tasks: the problem, the data the agent gets, its
+resources and time, and what the reward is.
+"""
+keywords = ["remote-sensing"]                          # FILL
+
+[environment]
+# The paper's tasks: 4 GPUs, 32 CPU cores, 512 GB of memory. Lower with --override-cpus /
+# --override-memory / --override-gpus if the run node is smaller.
+cpus = 32
+memory_mb = 524288
+storage_mb = 204800
+gpus = 4
+build_timeout_sec = 7200
+# The agent's own setup needs the network; the agent phase below does not get it.
+network_mode = "public"
+
+# Validation self-check, served by the `evaluator` compose service (the only place the
+# validation set exists). `main` shares its network namespace, hence 127.0.0.1.
+[[environment.mcp_servers]]
+name = "selfcheck"
+transport = "streamable-http"
+url = "http://127.0.0.1:8765/mcp"
+
+[agent]
+# The agent's time limit: 12 hours in the paper. Same figure as task_config.SESSION_HOURS.
+timeout_sec = 43200.0
+network_mode = "no-network"
+
+[verifier]
+# One inference pass under the grader's budget (task_config.INFERENCE_BUDGET_SEC, 4 h in the
+# paper) plus slack (1 h).
+timeout_sec = 18000.0
+environment_mode = "separate"
+
+[verifier.environment]
+cpus = 32
+memory_mb = 524288
+storage_mb = 204800
+gpus = 4
+build_timeout_sec = 7200
+network_mode = "no-network"
+
+# Not read by Harbor; kept for the listing tools around it.
+[scoring]
+metric = "miou"                                        # FILL
+direction = "higher"
+
+# The only thing carried from the agent's container into grading.
+[[artifacts]]
+source = "/app/methods/main"
+destination = "methods/main"
+
+# Every self-check call with its time and scores: the validation trajectory of the run.
+[[artifacts]]
+source = "/var/log/selfcheck/submissions.jsonl"
+destination = "selfcheck/submissions.jsonl"
+service = "evaluator"

@@ -32,7 +32,7 @@
 
 ## 动态
 
-- **2026-11-26**：论文更新版上线 [arXiv](https://arxiv.org/abs/2610.18845)，扩展到 10 个遥感任务。智能体构建的 16 个模型发布在 [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO)，并附有在单张 GPU 上训练每个模型的代码（[`train/`](train)）。
+- **2026-11-26**：论文更新版上线 [arXiv](https://arxiv.org/abs/2610.18845)，扩展到 10 个遥感任务。智能体构建的 16 个模型发布在 [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO)，并附有在单张 GPU 上训练每个模型的代码（[`train/`](train)）和 16 个任务包（[`tasks/`](tasks)）。
 - **2026-10-13**：论文第一版上线 arXiv。
 
 ## 概览
@@ -125,6 +125,18 @@ GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测�
 
 </details>
 
+## 任务包
+
+主结果的 16 个任务包在 [`tasks/`](tasks)，每个任务和标注设定各一个。每个都是一个 [Harbor](https://github.com/harbor-framework/harbor) 任务，Harbor 支持的任何智能体（Codex、Claude Code 等）都可以直接做：
+
+| 部分 | 位置 | 内容 |
+|---|---|---|
+| Harness | `instruction.md`、`task.toml`、`environment/` | 带标注和无标注的数据、预训练编码器、起始方法和规则：断网、12 小时、单次训练不超过 4 小时 |
+| Verifier | `environment/evaluator/`、`environment/tools/selfcheck` | 在智能体看不到的验证数据上为它提交的每条管线打分，只返回分数 |
+| 评分程序 | `tests/` | 在隐藏测试集上把最终管线运行一次 |
+
+任务包里只有代码和样本清单：每个包里的 `build.py` 从官方来源下载数据和预训练权重。[`tasks/template/`](tasks/template) 留空了与任务相关的部分，可以照着把自己的数据集做成任务。构建、运行和数据许可见 [`tasks/README.md`](tasks/README.md)。
+
 ## 模型
 
 主结果中的 16 个模型（每个任务和标注设定各一个）连同推理代码发布在 [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO)。[`train/`](train) 里是在单张 GPU 上从零训练每个模型的代码，每个文件夹的 README 写明了步骤、用时和运行命令。
@@ -152,7 +164,7 @@ GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测�
 
 ## 许可
 
-- **代码**：[MIT License](LICENSE)。
+- **代码**（含任务包）：[MIT License](LICENSE)。
 - **模型权重**：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)；两个 OpenEarthMap 模型跟随 OpenEarthMap 数据的许可，用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。用到 DINOv3 的模型还须遵守 [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)，各自的文件夹里附有副本。
 - 其他预训练模型和数据集沿用各自的许可。
 

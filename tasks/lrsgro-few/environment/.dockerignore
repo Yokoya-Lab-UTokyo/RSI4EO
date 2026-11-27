@@ -1,0 +1,4 @@
+evaluator/
+**/__pycache__/
+**/*.pyc
+.env*

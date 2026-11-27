@@ -1,0 +1,35 @@
+# Layered by Harbor on top of its own build template. `main` MUST keep that name. Neither
+# service may declare `networks` or `network_mode`. The training events and (in the evaluator
+# only) the validation set are bound read-only from the host instead of being copied into the
+# images (about 86 GB and 33 GB).
+services:
+  main:
+    shm_size: "32gb"
+    depends_on:
+      evaluator:
+        condition: service_healthy
+    volumes:
+      - submissions:/app/submissions
+      - ${RSI4EO_MOUNTS:?run build.py first}/sevir/train:/app/data/train:ro
+
+  # Holds the validation set and runs submitted pipelines on it the way the grader does, so it
+  # needs the GPUs too. Shares one volume (read-only here) and the network namespace with main.
+  evaluator:
+    build:
+      context: ./evaluator
+    init: true
+    shm_size: "32gb"
+    volumes:
+      - submissions:/app/submissions:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/sevir/val/inputs:/srv/val/inputs:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/sevir/val/labels:/srv/val/labels:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  submissions: {}

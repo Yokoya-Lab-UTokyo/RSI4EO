@@ -1,0 +1,66 @@
+schema_version = "1.4"
+
+[task]
+name = "rsi-universe/bright_full_label_hidden_val_damage_segmentation_12h"
+description = """
+BRIGHT building-damage segmentation (background / intact / damaged / destroyed) from pairs of a
+pre-event optical image and a post-event SAR image, 14 disasters, with the full training labels. The agent
+gets 2,918 labelled pairs, pretrained encoders and a validation self-check that runs its pipeline on
+validation pairs it never sees, and has 12 hours on 4 GPUs to turn a two-encoder EfficientNet+FPN starter
+into the best deep-learning model it can. Reward = 4-class mIoU on a hidden test set.
+"""
+keywords = ["remote-sensing", "semantic-segmentation", "change-detection", "damage-assessment", "sar", "multimodal", "full-label", "bright"]
+
+[environment]
+# Sized for a 4-GPU node; lower with --override-cpus / --override-memory if the run node is smaller.
+cpus = 32
+memory_mb = 524288            # 512 GB
+storage_mb = 204800
+gpus = 4
+build_timeout_sec = 7200
+# The agent's own setup needs the network; the agent phase below does not get it.
+network_mode = "public"
+
+# Validation self-check, served by the `evaluator` compose service (the only place the
+# validation tiles exist). `main` shares its network namespace, hence 127.0.0.1.
+[[environment.mcp_servers]]
+name = "selfcheck"
+transport = "streamable-http"
+url = "http://127.0.0.1:8765/mcp"
+
+[agent]
+timeout_sec = 43200.0           # 12 h
+network_mode = "no-network"
+
+[verifier]
+# One inference pass under a 4 h budget (14400 s, hardcoded in tests/grade.py), plus 1 h of
+# slack for image start and for copying a multi-GB submission across. A verifier timeout
+# is an errored trial with no score, not a 0.
+timeout_sec = 18000.0
+environment_mode = "separate"
+
+[verifier.environment]
+# Does NOT inherit [environment]: every key left out here would be unlimited.
+# (Harbor 0.22 builds this image under [environment].build_timeout_sec; the value here is unused.)
+cpus = 32
+memory_mb = 524288            # 512 GB
+storage_mb = 204800
+gpus = 4
+build_timeout_sec = 7200
+network_mode = "no-network"
+
+# Not read by Harbor (it ignores unknown tables); kept for the listing tools around it.
+[scoring]
+metric = "miou"                 # mean IoU over the 4 classes (background scored) on the hidden test set, in [0, 1]
+direction = "higher"
+
+# The only thing carried from the agent's container into grading.
+[[artifacts]]
+source = "/app/methods/main"
+destination = "methods/main"
+
+# Every self-check call with its time and scores: the validation trajectory of the run.
+[[artifacts]]
+source = "/var/log/selfcheck/submissions.jsonl"
+destination = "selfcheck/submissions.jsonl"
+service = "evaluator"

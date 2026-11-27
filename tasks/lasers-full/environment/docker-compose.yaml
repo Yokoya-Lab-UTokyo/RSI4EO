@@ -1,0 +1,40 @@
+# Layered by Harbor on top of its own build template. `main` MUST keep that name. Neither
+# service may declare `networks` or `network_mode`.
+services:
+  main:
+    shm_size: "32gb"
+    depends_on:
+      evaluator:
+        condition: service_healthy
+    volumes:
+      - submissions:/app/submissions
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-2B-Instruct:/opt/checkpoints/hf/Qwen3-VL-2B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-4B-Instruct:/opt/checkpoints/hf/Qwen3-VL-4B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-8B-Instruct:/opt/checkpoints/hf/Qwen3-VL-8B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/sam2.1-hiera-base-plus:/opt/checkpoints/hf/sam2.1-hiera-base-plus:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/sam2.1-hiera-large:/opt/checkpoints/hf/sam2.1-hiera-large:ro
+
+  # Holds the validation set and runs submitted pipelines on it the way the grader does, so it
+  # needs the GPUs too. Shares one volume (read-only here) and the network namespace with main.
+  evaluator:
+    build:
+      context: ./evaluator
+    init: true
+    shm_size: "32gb"
+    volumes:
+      - submissions:/app/submissions:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-2B-Instruct:/opt/checkpoints/hf/Qwen3-VL-2B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-4B-Instruct:/opt/checkpoints/hf/Qwen3-VL-4B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-8B-Instruct:/opt/checkpoints/hf/Qwen3-VL-8B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/sam2.1-hiera-base-plus:/opt/checkpoints/hf/sam2.1-hiera-base-plus:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/sam2.1-hiera-large:/opt/checkpoints/hf/sam2.1-hiera-large:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  submissions: {}

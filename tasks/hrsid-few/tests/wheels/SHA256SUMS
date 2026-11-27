@@ -1,0 +1,4 @@
+c191e186da9d77ae96ba16166574a8f092f01873825be9ffce14b5a8a5b3bd0b  detectron2-0.6+cu.13.0.torch.2.14-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl
+3e4f5ef81610a58f723d584708acf25db0c9f2c4389c4842acfa46b6ae77708a  detectron2-0.6+cu.13.0.torch.2.14-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+5f88f8d789275fcb915cbfdeb1e6b0e455f4fbf4f5e3f69a6ee3f92840a6137b  mmcv-2.2.0+cu.13.0.torch.2.14-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+998244802295fb965a02d8423dddd25fa6febd3b53e489dbfaa45144d36d35a6  mmcv-2.2.0+cu.13.0.torch.2.14-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl

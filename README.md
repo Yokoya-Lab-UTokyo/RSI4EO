@@ -32,7 +32,7 @@
 
 ## News
 
-- **2026-11-26**: Updated paper on [arXiv](https://arxiv.org/abs/2610.18845), now with 10 EO tasks. The 16 agent-built models are released on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with the code to train each of them on a single GPU ([`train/`](train)).
+- **2026-11-26**: Updated paper on [arXiv](https://arxiv.org/abs/2610.18845), now with 10 EO tasks. The 16 agent-built models are released on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with the code to train each of them on a single GPU ([`train/`](train)) and the 16 task packages ([`tasks/`](tasks)).
 - **2026-10-13**: First version of the paper on arXiv.
 
 ## Overview
@@ -125,6 +125,18 @@ The figures show samples of [OpenEarthMap](https://open-earth-map.org/attributio
 
 </details>
 
+## Tasks
+
+The 16 task packages of the main results are in [`tasks/`](tasks), one per task and label setting. Each is a [Harbor](https://github.com/harbor-framework/harbor) task that any agent Harbor supports (Codex, Claude Code and others) can take:
+
+| Part | Where | What it holds |
+|---|---|---|
+| Harness | `instruction.md`, `task.toml`, `environment/` | labeled and unlabeled data, pretrained encoders, a starter method and the rules: offline, 12 hours, at most 4 hours per training run |
+| Verifier | `environment/evaluator/`, `environment/tools/selfcheck` | scores every pipeline the agent submits on validation data it never sees and returns only the scores |
+| Grader | `tests/` | runs the final pipeline once on the hidden test set |
+
+The packages hold code and sample lists only: `build.py` in each one downloads the data and pretrained weights from their official sources. [`tasks/template/`](tasks/template) leaves the task-specific parts blank, for casting your own dataset as a task. [`tasks/README.md`](tasks/README.md) covers building, running and the data licenses.
+
 ## Models
 
 The 16 models of the main results, one per task and label setting, are on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO) with their inference code. [`train/`](train) holds the code that trains each of them from scratch on a single GPU; each folder's README gives the steps, time and command.
@@ -152,7 +164,7 @@ The 16 models of the main results, one per task and label setting, are on [Huggi
 
 ## License
 
-- **Code**: [MIT License](LICENSE).
+- **Code**, including the task packages: [MIT License](LICENSE).
 - **Model weights**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the two OpenEarthMap models follow the OpenEarthMap data license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Models that use DINOv3 are also subject to the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md), included in their folders.
 - Other pretrained models and the datasets keep their own licenses.
 

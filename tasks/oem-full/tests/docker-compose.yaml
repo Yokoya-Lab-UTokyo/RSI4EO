@@ -1,0 +1,4 @@
+# Grading-side overlay. Do not add `networks` or `network_mode` (it voids no-network).
+services:
+  main:
+    shm_size: "32gb"

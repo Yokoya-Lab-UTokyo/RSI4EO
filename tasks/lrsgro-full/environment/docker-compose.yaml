@@ -1,0 +1,36 @@
+# Layered by Harbor on top of its own build template. `main` MUST keep that name. Neither
+# service may declare `networks` or `network_mode`. The models, the training set and (in the
+# evaluator only) the validation set are bound read-only from the host instead of being copied
+# into the images.
+services:
+  main:
+    shm_size: "32gb"
+    depends_on:
+      evaluator:
+        condition: service_healthy
+    volumes:
+      - submissions:/app/submissions
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/train:/app/data/train:ro
+      - ${LRSGRO_MODELS:?run build.py, or set LRSGRO_MODELS to the directory holding Qwen3-VL-8B-Instruct/}/Qwen3-VL-8B-Instruct:/opt/checkpoints/hf/Qwen3-VL-8B-Instruct:ro
+
+  evaluator:
+    build:
+      context: ./evaluator
+    init: true
+    shm_size: "32gb"
+    volumes:
+      - submissions:/app/submissions:ro
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/train:/app/data/train:ro
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/val/inputs:/srv/val/inputs:ro
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/val/labels:/srv/val/labels:ro
+      - ${LRSGRO_MODELS:?run build.py, or set LRSGRO_MODELS to the directory holding Qwen3-VL-8B-Instruct/}/Qwen3-VL-8B-Instruct:/opt/checkpoints/hf/Qwen3-VL-8B-Instruct:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  submissions: {}

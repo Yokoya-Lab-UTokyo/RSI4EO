@@ -1,0 +1,9 @@
+# Grading-side overlay. Do not add `networks` or `network_mode`.
+services:
+  main:
+    shm_size: "32gb"
+    volumes:
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/train:/app/data/train:ro
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/heldout/inputs:/tests/heldout/inputs:ro
+      - ${LRSGRO_DATA:?run build.py, or set LRSGRO_DATA to the shared/ directory build.py writes}/heldout/labels:/tests/heldout/labels:ro
+      - ${LRSGRO_MODELS:?run build.py, or set LRSGRO_MODELS to the directory holding Qwen3-VL-8B-Instruct/}/Qwen3-VL-8B-Instruct:/opt/checkpoints/hf/Qwen3-VL-8B-Instruct:ro

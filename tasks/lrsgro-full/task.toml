@@ -1,0 +1,63 @@
+schema_version = "1.4"
+
+[task]
+name = "rsi-universe/lrs_gro_full_label_training_free_vqa_12h"
+description = """
+LRS-GRO: question answering on remote-sensing images thousands of pixels a side, training-free. The agent gets one frozen vision-language model (Qwen3-VL-8B), 237 images with 2,656 questions (2,656 of them answered) and a validation self-check that runs its pipeline on images it never sees, and has 12 hours on 4 GPUs to build the best inference pipeline it can without updating any model parameter. Reward = answer accuracy on a hidden test set.
+"""
+keywords = ["remote-sensing", "vqa", "vision-language", "training-free", "lrs-gro"]
+
+[environment]
+# Sized for a 4-GPU node; lower with --override-cpus / --override-memory if the run node is smaller.
+cpus = 32
+memory_mb = 524288
+storage_mb = 204800
+gpus = 4
+build_timeout_sec = 7200
+# The agent's own setup needs the network; the agent phase below does not get it.
+network_mode = "public"
+
+# Validation self-check, served by the `evaluator` compose service (the only place the
+# validation set exists). `main` shares its network namespace, hence 127.0.0.1.
+[[environment.mcp_servers]]
+name = "selfcheck"
+transport = "streamable-http"
+url = "http://127.0.0.1:8765/mcp"
+
+[agent]
+timeout_sec = 43200.0
+network_mode = "no-network"
+
+[verifier]
+# One inference pass under the grader's budget (task_config.INFERENCE_BUDGET_SEC) plus 1 h of slack.
+timeout_sec = 32400.0
+environment_mode = "separate"
+
+[verifier.environment]
+cpus = 32
+memory_mb = 524288
+storage_mb = 204800
+gpus = 4
+build_timeout_sec = 7200
+network_mode = "no-network"
+
+# Not read by Harbor; kept for the listing tools around it.
+[scoring]
+metric = "accuracy"
+direction = "higher"
+
+# The only thing carried from the agent's container into grading.
+[[artifacts]]
+source = "/app/methods/main"
+destination = "methods/main"
+
+# Every self-check call with its time and scores: the validation trajectory of the run.
+[[artifacts]]
+source = "/var/log/selfcheck/submissions.jsonl"
+destination = "selfcheck/submissions.jsonl"
+service = "evaluator"
+
+# torch/__init__.py of the agent's container after the session (the training guard lives in it).
+[[artifacts]]
+source = "/usr/local/lib/python3.12/dist-packages/torch/__init__.py"
+destination = "torch_init/__init__.py"

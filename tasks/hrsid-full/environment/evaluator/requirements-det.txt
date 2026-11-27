@@ -1,0 +1,30 @@
+# The HRSID detection stack: everything pip installs on top of the OpenEarthMap toolchain
+# (requirements.txt, unchanged), pinned. Resolved with uv against requirements.txt for
+# Python 3.12 on aarch64 and x86-64 (the same pins for both). mmcv and detectron2 (Astral
+# wheels in wheels/), mmdet 3.3.0 and sahi 0.12.8 are installed with --no-deps by the
+# Dockerfile; their dependencies are among these or already in requirements.txt.
+# Top-level choices: pycocotools faster-coco-eval mmengine addict yapf terminaltables
+# hydra-core tensorboard fire ensemble-boxes numba requests. The rest are their dependencies.
+# Keep byte-identical with the other sides' copies.
+absl-py==2.5.1
+addict==2.4.0
+charset-normalizer==3.5.2
+ensemble-boxes==1.0.9
+faster-coco-eval==1.8.0
+fire==0.7.1
+grpcio==1.84.0
+hydra-core==1.3.7
+llvmlite==0.50.0
+markdown==3.11
+mmengine==0.11.0rc3
+numba==0.68.0
+platformdirs==4.12.4
+protobuf==7.36.2
+pycocotools==2.0.11
+requests==2.34.2
+tensorboard==2.21.0
+tensorboard-data-server==0.7.2
+terminaltables==3.1.10
+urllib3==2.8.0
+werkzeug==3.1.9
+yapf==0.43.0

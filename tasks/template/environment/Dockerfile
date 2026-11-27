@@ -1,0 +1,61 @@
+# Agent-side image. Build context: environment/ (evaluator/ is excluded by .dockerignore).
+# The toolchain block (base image, apt, pip) must stay identical in the three Dockerfiles of a
+# task (check_common.py checks it): the grader and the self-check re-run the submitted pipeline.
+ARG BASE_IMAGE=nvidia/cuda:13.0.3-base-ubuntu24.04@sha256:7c7413a56200486f71f181cad9310f6fd31b6bb21816ade15fc9c1e1e927a5c1
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_ROOT_USER_ACTION=ignore PIP_BREAK_SYSTEM_PACKAGES=1 PYTHONUNBUFFERED=1
+# The Ubuntu mirrors drop a connection now and then; without retries a single failed download
+# aborts a build that installs several hundred packages.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+# Nothing that drags in the distribution's python3-numpy may be installed before pip runs
+# (gdal-bin does): pip cannot replace a Debian-installed numpy and the install would fail.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-dev python-is-python3 \
+        build-essential ca-certificates curl git less procps psmisc tmux unzip vim-tiny \
+        libgdal-dev \
+    && rm -rf /var/lib/apt/lists/*
+# PyTorch built for CUDA 13.0. This index publishes it, and the CUDA libraries it needs,
+# for both x86-64 and ARM64, so the same Dockerfile builds on either.
+RUN pip install --index-url https://download.pytorch.org/whl/cu130 \
+        "torch==2.14.1+cu130" "torchvision==0.29.1+cu130"
+COPY requirements.txt /opt/requirements.txt
+RUN pip install -r /opt/requirements.txt
+# GDAL's Python bindings have to match the system libgdal and be compiled against the
+# installed numpy (that is what makes ReadAsArray work), so they are built here rather
+# than pinned in requirements.txt.
+RUN pip install --no-build-isolation --no-deps "GDAL[numpy]==$(gdal-config --version)" \
+    && python3 -c "from osgeo import gdal, ogr, osr, gdal_array; print('GDAL', gdal.__version__)"
+# GDAL's command-line tools (gdalinfo, gdalwarp, ogr2ogr, ...).
+RUN apt-get update && apt-get install -y --no-install-recommends gdal-bin \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- GIS desktop tooling (begin): optional; drop it from all three Dockerfiles if not needed ---
+# QGIS with its GRASS plugin, and SAGA, from the distribution; used headless.
+# (ESA SNAP is not installed.)
+RUN apt-get update && apt-get install -y qgis python3-qgis qgis-plugin-grass saga \
+    && rm -rf /var/lib/apt/lists/*
+# --- GIS desktop tooling (end) ---
+ENV QT_QPA_PLATFORM=offscreen MPLBACKEND=Agg NO_ALBUMENTATIONS_UPDATE=1
+
+# Pretrained checkpoints and reference code: same bytes at the same path in all three images.
+COPY checkpoints/ /opt/checkpoints/
+ENV TORCH_HOME=/opt/checkpoints/torch \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
+COPY reference/ /opt/reference/
+# The account the grader runs the submission as; same uid/gid in all three images.
+RUN groupadd -g 4242 solver && useradd -u 4242 -g 4242 -m -s /usr/sbin/nologin solver
+RUN chmod -R a+rX /opt/checkpoints /opt/reference && mkdir -p /app && chmod 755 /app
+# --- end of the block shared by the three images ---
+
+WORKDIR /app
+COPY data/ /app/data/
+COPY methods/ /app/methods/
+COPY tools/selfcheck /usr/local/bin/selfcheck
+# No recursive chmod on the data: on overlay file systems it would copy every file once more.
+# The package's files are world-readable as shipped, which is checked instead.
+RUN chmod -R a+rX /app/methods && chmod 0755 /usr/local/bin/selfcheck /app/methods/main/*.sh && mkdir -p /app/submissions     && test -z "$(find /app/data ! -perm -o+r -print -quit)"
+
+# Nothing from the self-check sidecar or the grader may be in this image.
+RUN test ! -e /app/evaluator && test ! -e /srv/val && test ! -e /tests && test ! -e /app/data/val && test ! -e /app/data/test

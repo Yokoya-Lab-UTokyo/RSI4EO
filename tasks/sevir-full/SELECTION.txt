@@ -1,0 +1,1 @@
+all training events are given in full (no label selection: the targets are later radar frames)

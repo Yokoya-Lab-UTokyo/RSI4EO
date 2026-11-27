@@ -1,0 +1,10 @@
+# Grading-side overlay. Do not add `networks` or `network_mode`.
+services:
+  main:
+    shm_size: "32gb"
+    volumes:
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-2B-Instruct:/opt/checkpoints/hf/Qwen3-VL-2B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-4B-Instruct:/opt/checkpoints/hf/Qwen3-VL-4B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/Qwen3-VL-8B-Instruct:/opt/checkpoints/hf/Qwen3-VL-8B-Instruct:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/sam2.1-hiera-base-plus:/opt/checkpoints/hf/sam2.1-hiera-base-plus:ro
+      - ${RSI4EO_MOUNTS:?run build.py first}/checkpoints/hf/sam2.1-hiera-large:/opt/checkpoints/hf/sam2.1-hiera-large:ro
