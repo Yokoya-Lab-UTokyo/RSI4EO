@@ -1,0 +1,4 @@
+# The packages ship the checksum lists, READMEs and placeholders of these folders;
+# build.py fills them with the downloaded data and weights.
+!checkpoints/
+!data/

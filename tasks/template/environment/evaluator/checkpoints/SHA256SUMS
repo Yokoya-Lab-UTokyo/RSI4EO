@@ -1,0 +1,17 @@
+51b99a5fa9ff2b43474b12e193ac4551f9207e5d93591871770eca37a5e7a60d  ./README.md
+0be39948cdb4f4c364c505c039cffe26ba8097b7300bf55f361952c8b17a5fee  ./hf/dinov2-large/README.md
+12df51c069a2dc1305e34ba71ef58bc2407ea553b75f4722a1715c1bce3bbed0  ./hf/dinov2-large/config.json
+399fba97a95f22c36834418bc69373364a99af3a1153da1c0fb31db567c92e23  ./hf/dinov2-large/model.safetensors
+14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828  ./hf/dinov2-large/preprocessor_config.json
+25d122eb8f5b880fd23c736fb6ea8018ee45c12237e00b8a86d14c653904999e  ./hf/dinov3-vitl16-pretrain-sat493m/LICENSE.md
+63c999c66b0f4b0d240e096939809c702706d7dd4962458a36e89698288ce1bb  ./hf/dinov3-vitl16-pretrain-sat493m/README.md
+135ecd23e34a70b6fbed8b083fdecb319b7e3a54e3d849258bbe4ddcf1783bb5  ./hf/dinov3-vitl16-pretrain-sat493m/config.json
+4e6356d992c1301b5e7c275f465e47296c5c4ad17052e262b29fc21e82ccc698  ./hf/dinov3-vitl16-pretrain-sat493m/model.safetensors
+75df1d1f640a714fc160a5041554c5624e5d0cc4c81af2ca7695725f2c9d8c01  ./hf/dinov3-vitl16-pretrain-sat493m/preprocessor_config.json
+7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934  ./torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth
+63fe2227b86e8f1f2063f43a75c84d195911b6a0eace650907dd3dc62dd49a0a  ./torch/hub/checkpoints/resnet101-63fe2227.pth
+cd907fc2a0de2292b2ba2b27d2216bc672d84632d1cf20058d01c0c03b5e020e  ./torch/hub/checkpoints/resnet101-cd907fc2.pth
+f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec  ./torch/hub/checkpoints/resnet18-f37072fd.pth
+b627a593bcbe140c234610266fe4f8ae95ea42fc881d091c9b6052e6b1d0590f  ./torch/hub/checkpoints/resnet34-b627a593.pth
+0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a  ./torch/hub/checkpoints/resnet50-0676ba61.pth
+11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca  ./torch/hub/checkpoints/resnet50-11ad3fa6.pth
