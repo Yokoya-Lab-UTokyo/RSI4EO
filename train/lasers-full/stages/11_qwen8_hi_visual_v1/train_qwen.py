@@ -22,6 +22,7 @@ def main():
  p=AutoProcessor.from_pretrained(a.model);p.tokenizer.padding_side='right'
  model=AutoModelForImageTextToText.from_pretrained(a.model,dtype=torch.bfloat16,attn_implementation='sdpa').to(device)
  model.config.use_cache=False
+ if os.environ.get('GRAD_CHECKPOINT','auto')=='1' or (os.environ.get('GRAD_CHECKPOINT','auto')=='auto' and torch.cuda.get_device_properties(device).total_memory<100*2**30):model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
  if a.resume:model=PeftModel.from_pretrained(model,a.resume,is_trainable=True)
  else:model=get_peft_model(model,LoraConfig(r=a.rank,lora_alpha=2*a.rank,lora_dropout=.05,target_modules=['q_proj','k_proj','v_proj','o_proj','gate_proj','up_proj','down_proj','qkv','proj'],task_type='CAUSAL_LM'))
  model._save_vision=False

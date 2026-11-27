@@ -32,7 +32,7 @@
 
 ## News
 
-- **2026-11-26**: Paper v2 on [arXiv](https://arxiv.org/abs/2610.18845), now with 10 EO tasks. The 16 agent-built models are released on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with the code to train each of them on a single GPU ([`train/`](train)).
+- **2026-11-26**: Updated paper on [arXiv](https://arxiv.org/abs/2610.18845), now with 10 EO tasks. The 16 agent-built models are released on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with the code to train each of them on a single GPU ([`train/`](train)).
 - **2026-10-13**: First version of the paper on arXiv.
 
 ## Overview

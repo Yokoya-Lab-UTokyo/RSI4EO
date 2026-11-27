@@ -78,6 +78,8 @@ TRAIN_STAGE=assemble OUT=... WORK=... bash train.sh    # after all parts: build 
 
 Times and memory were measured on one NVIDIA GB200 (186 GB); memory was sampled every 5 minutes, so short parts may be under-reported.
 
+On GPUs with less than 100 GiB of memory (for example an 80 GB H100), stages 03, 04, 07, 08 and 11 turn on gradient checkpointing automatically so that they fit; this does not change the computation (per-step losses are identical in deterministic mode), but these stages take about 50–80% longer. Set `GRAD_CHECKPOINT=1` or `GRAD_CHECKPOINT=0` to force it on or off.
+
 Run one after another on one GPU, all parts take about 13.1 GPU-hours (47,170 s). With one GPU per part the longest
 chain (`prep` then `qwen4`, about 5.2 h) sets the wall time.
 

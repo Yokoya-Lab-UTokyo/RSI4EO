@@ -32,7 +32,7 @@
 
 ## 动态
 
-- **2026-11-26**：论文第二版上线 [arXiv](https://arxiv.org/abs/2610.18845)，扩展到 10 个遥感任务。智能体构建的 16 个模型发布在 [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO)，并附有在单张 GPU 上训练每个模型的代码（[`train/`](train)）。
+- **2026-11-26**：论文更新版上线 [arXiv](https://arxiv.org/abs/2610.18845)，扩展到 10 个遥感任务。智能体构建的 16 个模型发布在 [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO)，并附有在单张 GPU 上训练每个模型的代码（[`train/`](train)）。
 - **2026-10-13**：论文第一版上线 arXiv。
 
 ## 概览
