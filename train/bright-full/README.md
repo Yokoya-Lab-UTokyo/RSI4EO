@@ -8,6 +8,8 @@ ResNet-34/50/101, Swin-T, VMamba-T), then assembles the inference pipeline in `$
 `$OUT/main/run.sh INPUT_DIR OUTPUT_DIR` writes one 8-bit class mask (0 background, 1 intact,
 2 damaged, 3 destroyed) per `pre/NAME.tif` + `post/NAME.tif` pair.
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/bright-full/`](../../tasks/bright-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Layout
 
 | Path | Content |

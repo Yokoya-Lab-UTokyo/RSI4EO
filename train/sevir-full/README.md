@@ -6,6 +6,8 @@ Input: 13 past VIL frames (`uint8`, 384 x 384). Output: the next 12 frames (5 to
 All networks are trained from random initialization on the training events only (no pretrained
 weights, no external data).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/sevir-full/`](../../tasks/sevir-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Data
 
 The SEVIR dataset (Veillette et al., NeurIPS 2020; public on the AWS Open Data registry), VIL type,

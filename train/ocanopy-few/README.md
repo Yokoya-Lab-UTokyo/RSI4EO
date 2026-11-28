@@ -8,6 +8,8 @@ assembles the inference package in `$OUT/main` (`run.sh`, inference code, `infer
 six weight files). Inputs are SPOT 6-7 four-band tiles (red, green, blue, near infrared, 1.5 m);
 outputs are uint16 height maps in decimetres.
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/ocanopy-few/`](../../tasks/ocanopy-few), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh      # all stages, in order
 # -> $OUT/main/run.sh <input_dir> <output_dir>

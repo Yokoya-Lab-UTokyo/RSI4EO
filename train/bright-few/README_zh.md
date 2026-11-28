@@ -4,6 +4,8 @@
 
 `train.sh` 在**一块 GPU** 上，用 14 对有标注的光学/SAR 图像对、2,904 对无标注的图像对和公开的预训练骨干网络，训练最终 BRIGHT 损毁制图流程（背景、完好、受损、损毁）中的三个网络，并组装推理包 `$OUT/main/`（入口 `run.sh <input_dir> <output_dir>`）。
 
+> **运行环境**：在任务包 [`tasks/bright-few/`](../../tasks/bright-few) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 输入
 
 | 内容 | 位置 |

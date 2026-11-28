@@ -7,6 +7,8 @@ This setting trains nothing: the pipeline uses the frozen `Qwen3-VL-8B-Instruct`
 their answers and the training images at run time as prompt examples. The method is described in the model folder
 `lrsgro-few/` (same inference files as `infer/` here).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/lrsgro-few/`](../../tasks/lrsgro-few), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 `train.sh` only assembles the pipeline:
 
 ```

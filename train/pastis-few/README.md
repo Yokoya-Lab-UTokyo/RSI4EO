@@ -7,6 +7,8 @@ time series (PASTIS layout) from 20 labelled series and 1,435 unlabelled series,
 inference pipeline to `$OUT/main` (`run.sh` -> `runtime_218/run.sh` -> `infer.py`). The trained
 weights and the inference code are also on Hugging Face (`pastis-few/` folder).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/pastis-few/`](../../tasks/pastis-few), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Data and pretrained weights
 
 | Path in the container | Content |
@@ -14,7 +16,7 @@ weights and the inference code are also on Hugging Face (`pastis-few/` folder).
 | `/app/data/train/inputs/S2_<id>.npy`, `metadata.json` | 1,455 series (int16, `T × 10 × 128 × 128`); acquisition dates per series |
 | `/app/data/train/labels/<id>.png` | labels of 20 series (class indices 0–18) |
 | `/opt/checkpoints/hf/dinov3-vitl16-pretrain-sat493m` | DINOv3 ViT-L/16 pretrained on SAT-493M (Hugging Face `facebook/dinov3-vitl16-pretrain-sat493m`), used by one intermediate model |
-| `/app/cache`, `/app/pseudo` | writable folders for feature caches and pseudo-labels (fixed paths in the code; `binds.txt` maps them to folders under `$WORK`) |
+| `/app/cache`, `/app/pseudo` | writable folders for feature caches and pseudo-labels (fixed paths in the code; mount folders under `$WORK` there, as listed in `binds.txt`, e.g. `docker run -v $WORK/cache:/app/cache`) |
 
 Python 3.12 with PyTorch 2.14.1 (CUDA 13.0), NumPy, SciPy, scikit-image, transformers and Pillow.
 

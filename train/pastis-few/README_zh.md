@@ -4,6 +4,8 @@
 
 在一块 GPU 上，用 20 个有标注序列和 1,435 个无标注序列，训练对 Sentinel-2 时间序列（PASTIS 格式）做 19 类作物类型分割的四网络集成，并把推理流程写到 `$OUT/main`（`run.sh` -> `runtime_218/run.sh` -> `infer.py`）。训练得到的权重和推理代码也在 Hugging Face 上（`pastis-few/` 文件夹）。
 
+> **运行环境**：在任务包 [`tasks/pastis-few/`](../../tasks/pastis-few) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 数据和预训练权重
 
 | 容器中的路径 | 内容 |
@@ -11,7 +13,7 @@
 | `/app/data/train/inputs/S2_<id>.npy`、`metadata.json` | 1,455 个序列（int16，`T × 10 × 128 × 128`）；每个序列的采集日期 |
 | `/app/data/train/labels/<id>.png` | 20 个序列的标注（类别 ID 0–18） |
 | `/opt/checkpoints/hf/dinov3-vitl16-pretrain-sat493m` | 在 SAT-493M 上预训练的 DINOv3 ViT-L/16（Hugging Face `facebook/dinov3-vitl16-pretrain-sat493m`），一个中间模型用到它 |
-| `/app/cache`、`/app/pseudo` | 存放特征缓存和伪标签的可写文件夹（代码中是固定路径；`binds.txt` 把它们映射到 `$WORK` 下的文件夹） |
+| `/app/cache`、`/app/pseudo` | 存放特征缓存和伪标签的可写文件夹（代码中是固定路径；按 `binds.txt` 把 `$WORK` 下的文件夹挂载到这里，例如 `docker run -v $WORK/cache:/app/cache`） |
 
 Python 3.12，以及 PyTorch 2.14.1（CUDA 13.0）、NumPy、SciPy、scikit-image、transformers 和 Pillow。
 

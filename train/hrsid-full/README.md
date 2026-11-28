@@ -7,6 +7,8 @@ three prompted U-Net mask refiners and a pixel corrector) from the HRSID trainin
 annotations and public pretrained encoders, on a single GPU with fixed seeds. The trained
 weights and the inference code are published separately (Hugging Face, `hrsid-full/`).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/hrsid-full/`](../../tasks/hrsid-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Data and base models
 
 * HRSID training split: 3,090 images (9,135 ships) in COCO format, expected at

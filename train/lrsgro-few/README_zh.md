@@ -4,6 +4,8 @@
 
 这个设置不训练任何东西：流程使用冻结的 `Qwen3-VL-8B-Instruct` 模型（<https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct>），在运行时读取 LRS-GRO 的 114 个有标注的训练问题、它们的答案和训练影像，作为提示中的示例。方法说明见模型文件夹 `lrsgro-few/`（推理文件与这里的 `infer/` 相同）。
 
+> **运行环境**：在任务包 [`tasks/lrsgro-few/`](../../tasks/lrsgro-few) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 `train.sh` 只负责组装流程：
 
 ```

@@ -69,8 +69,8 @@ measuring the same thing.
 
 ```bash
 python check_common.py                       # shared copies identical
-python build.py --raw raw --out build/my-task          # add --example to build the toy task
-harbor run -p build/my-task -a oracle -n 1 -y          # starter + one self-check + grading
+python build.py --raw /path/to/raw --out ../build/my-task          # add --example to build the toy task
+harbor run -p ../build/my-task -a oracle -n 1 -y          # starter + one self-check + grading
 ```
 
 The task is a [Harbor](https://github.com/harbor-framework/harbor) task (Harbor 0.24 or later,
@@ -94,7 +94,7 @@ To run an agent instead of the oracle, e.g. Codex (the agent phase has no networ
 model API host):
 
 ```bash
-harbor run -p build/my-task -a codex -m <model> -n 1 -y \
+harbor run -p ../build/my-task -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

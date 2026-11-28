@@ -7,6 +7,8 @@ Sentinel-2 time series ([PASTIS](https://github.com/VSainteuf/pastis-benchmark),
 ten bands, true acquisition dates) and assembles the inference directory (`main/`) that is
 published with the weights.
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/pastis-full/`](../../tasks/pastis-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Data and pretrained weights
 
 * Labelled training series in `PASTIS_TRAIN` (default `/app/data/train`): 1,455 patches,

@@ -4,6 +4,8 @@
 
 用 HRSID 的训练标注和公开的预训练编码器，在单块 GPU 上以固定随机种子训练 HRSID 船舶实例分割流程（七个 Cascade Mask R-CNN 检测器、三个带提示的 U-Net 掩膜精修器和一个像素校正器）。训练得到的权重和推理代码另行发布（Hugging Face，`hrsid-full/`）。
 
+> **运行环境**：在任务包 [`tasks/hrsid-full/`](../../tasks/hrsid-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 数据和基础模型
 
 * HRSID 训练集：3,090 张图像（9,135 艘船），COCO 格式，应放在 `/app/data/train/annotations.json` 和 `/app/data/train/images/`。

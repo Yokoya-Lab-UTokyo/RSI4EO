@@ -75,7 +75,7 @@ The score is in `jobs/<job>/<trial>/verifier/reward.json`; `verifier/metrics.jso
 AP at IoU 0.50 and 0.75, AP by ship size and how the inference run ended.
 
 For reference, the starter as shipped (`--agent oracle`, a single run) scored a test mask AP
-of 0.370.
+of about 0.37.
 
 ## Licences
 

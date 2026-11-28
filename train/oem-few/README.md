@@ -7,6 +7,8 @@ classes) from six labelled 1024x1024 tiles, 4,194 unlabelled tiles and public pr
 backbones, on one GPU, and assembles the inference package `$OUT/main/` (entry point
 `run.sh <input_dir> <output_dir>`, one class-index PNG per GeoTIFF).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/oem-few/`](../../tasks/oem-few), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Inputs
 
 | What | Where |

@@ -4,6 +4,8 @@
 
 `train.sh` 用 2,700 张有标注的训练图块和预训练编码器，在**单块 GPU** 上训练 OpenEarthMap 8 类土地覆盖模型的六个分割网络，并组装推理包（`run.sh`、推理代码、`inference.json`、权重）。
 
+> **运行环境**：在任务包 [`tasks/oem-full/`](../../tasks/oem-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh            # all stages, in order
 # -> $OUT/main/run.sh <input_dir> <output_dir>

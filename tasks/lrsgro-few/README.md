@@ -30,12 +30,12 @@ lays them out with the sample lists in `splits/`.
 2. Build (Python 3.9+, `pip install huggingface_hub`):
 
    ```bash
-   python3 build.py --raw <raw> --out build/lrsgro-few --download
+   python3 build.py --raw <raw> --out ../build/lrsgro-few --download
    ```
 
    The validation set is a quarter of the images of the official training files (`sft` and
    `rl`, drawn separately); the test set is the official test file. Qwen3-VL-8B-Instruct is
-   downloaded at a pinned revision into `build/lrsgro-few/models/`. The data and the model are
+   downloaded at a pinned revision into `../build/lrsgro-few/models/`. The data and the model are
    not copied into the images: the compose files bind them read-only from the host, and
    `build.py` writes their absolute paths into the compose files of the built task.
    `check_common.py` runs at the end.
@@ -49,10 +49,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: runs the starter (the model answering directly) and calls the self-check once
-harbor run -p build/lrsgro-few -a oracle -n 1 -y
+harbor run -p ../build/lrsgro-few -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/lrsgro-few -a codex -m <model> -n 1 -y \
+harbor run -p ../build/lrsgro-few -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

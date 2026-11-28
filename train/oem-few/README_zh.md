@@ -4,6 +4,8 @@
 
 本训练方案在单块 GPU 上，用六张 1024x1024 的有标注图块、4,194 张无标注图块和公开的预训练骨干网络，训练 OpenEarthMap（8 个土地覆盖类别）最终的三模型分割集成，并组装推理包 `$OUT/main/`（入口 `run.sh <input_dir> <output_dir>`，每个 GeoTIFF 输出一张类别索引 PNG）。
 
+> **运行环境**：在任务包 [`tasks/oem-few/`](../../tasks/oem-few) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 输入
 
 | 内容 | 位置 |

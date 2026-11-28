@@ -25,7 +25,7 @@ pretrained weights from their official sources and lays them out.
 | [`ocanopy-full`](ocanopy-full) | same | Quantitative retrieval (pixel regression) | same | 1 - MAE / 8 m | 66,339 tiles | 12 h | same | DINOv3 |
 | [`lrsgro-few`](lrsgro-few) | LRS-GRO, training-free | Vision-language (visual question answering) | large RGB image + question | accuracy | 114 answered questions (+ 2,542 unanswered) | 12 h | [LRS-GRO](https://huggingface.co/datasets/HappyBug/LRS-GRO) (no licence stated) | none |
 | [`lrsgro-full`](lrsgro-full) | same | Vision-language (visual question answering) | same | accuracy | 2,656 answered questions | 12 h | same | none |
-| [`whustereo-full`](whustereo-full) | WHU-Stereo, GaoFen-7 | Photogrammetry (stereo disparity) | left + right panchromatic image, 1024 x 1024 | 1 - D1 (3 px) | 1,220 pairs (+ 233 without ground truth) | 12 h | [WHU-Stereo](https://github.com/Sheng029/WHU-Stereo) (no licence stated) | DINOv3 |
+| [`whustereo-full`](whustereo-full) | WHU-Stereo, Gaofen-7 | Photogrammetry (stereo disparity) | left + right panchromatic image, 1024 x 1024 | 1 - D1 (3 px) | 1,220 pairs (+ 233 without ground truth) | 12 h | [WHU-Stereo](https://github.com/Sheng029/WHU-Stereo) (no licence stated) | DINOv3 |
 | [`sevir-full`](sevir-full) | SEVIR radar VIL | Spatiotemporal forecasting (precipitation nowcasting) | 13 frames, 384 x 384 at 1 km | CSI-M | 11,906 events (35,718 samples) | 12 h | [SEVIR](https://registry.opendata.aws/sevir/) (no restrictions) | none |
 | [`lasers-full`](lasers-full) | LaSeRS | Vision-language (reasoning segmentation) | image + text query | gIoU | 23,939 queries | 12 h | [LaSeRS](https://huggingface.co/datasets/earth-insights/LaSeRS) (Apache-2.0) | DINOv3 |
 | [`citynav-full`](citynav-full) | CityNav | Vision-language (language-goal aerial navigation) | description + simulator views | success rate (within 20 m) | 22,001 episodes | 12 h | [CityNav](https://github.com/water-cookie/citynav) (CC BY 4.0); [SensatUrban](https://github.com/QingyongHu/SensatUrban) point clouds | SensatUrban request form; DINOv3 |
@@ -55,15 +55,14 @@ the score of the reference solution. Please check each dataset's terms of use be
 ## Build
 
 ```bash
-cd <package>
+cd tasks/<package>
 export HF_TOKEN=<your Hugging Face read token>     # for DINOv3, see below
-python3 build.py --raw <raw data dir> --out build/<package> --download
-python3 check_common.py build/<package>
+python3 build.py --raw <raw data dir> --out ../build/<package>
 ```
 
-The arguments differ a little between packages (CityNav takes `--citynav` and `--sensaturban`,
-for instance); each package's `README.md` has its exact commands, the disk space it needs and
-what `--download` can fetch by itself. The built task is in `build/<package>`.
+Each package's `README.md` gives its exact commands, the disk space it needs and what
+`--download` can fetch by itself. Most packages write the built task to `tasks/build/<package>`;
+BRIGHT and HRSID are built in place, in the package folder itself.
 
 Steps only you can do:
 
@@ -88,19 +87,20 @@ Install [Harbor](https://github.com/harbor-framework/harbor) (`uv tool install h
 `pip install harbor`). The tasks need Harbor 0.24 or later; the commands below follow the
 options of Harbor 0.27. The tasks need Docker on Linux with the NVIDIA Container
 Toolkit, 4 GPUs and a driver supporting CUDA 13.0. Building the images needs network access.
+Run the commands from the package folder; for BRIGHT and HRSID, which are built in place, use `-p .`.
 
 ```bash
 # the reference solution (solution/solve.sh)
-harbor run -p build/<package> -a oracle
+harbor run -p ../build/<package> -a oracle
 
 # Codex
 export OPENAI_API_KEY=<your key>
-harbor run -p build/<package> -a codex -m openai/<model> \
+harbor run -p ../build/<package> -a codex -m openai/<model> \
   --allow-agent-host api.openai.com --ak disable_web_search=true
 
 # Claude Code
 export ANTHROPIC_API_KEY=<your key>
-harbor run -p build/<package> -a claude-code -m anthropic/<model> \
+harbor run -p ../build/<package> -a claude-code -m anthropic/<model> \
   --allow-agent-host api.anthropic.com --ak disable_web_search=true
 ```
 

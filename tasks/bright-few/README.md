@@ -68,7 +68,7 @@ The score is in `jobs/<job>/<trial>/verifier/reward.json`; `verifier/metrics.jso
 of each class and how the inference run ended.
 
 For reference, the starter as shipped (`--agent oracle`, a single run) scored a test mIoU of
-0.368.
+about 0.37.
 
 ## Licences
 

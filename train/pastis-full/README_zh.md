@@ -4,6 +4,8 @@
 
 在每个进程一块 GPU 上，训练一个用于 Sentinel-2 时间序列（[PASTIS](https://github.com/VSainteuf/pastis-benchmark)，128 × 128 样块，十个波段，真实采集日期）的 19 类作物类型分割集成中的 25 个网络，并组装与权重一同发布的推理目录（`main/`）。
 
+> **运行环境**：在任务包 [`tasks/pastis-full/`](../../tasks/pastis-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 数据和预训练权重
 
 * `PASTIS_TRAIN`（默认 `/app/data/train`）中的有标注训练序列：1,455 个样块，`inputs/S2_<id>.npy`（int16，`T × 10 × 128 × 128`）、`inputs/metadata.json`（`{"<id>": {"dates": [YYYYMMDD, ...], "tile": ...}}`）和 `labels/<id>.png`（类别 ID 0–18，19 = 无效）。

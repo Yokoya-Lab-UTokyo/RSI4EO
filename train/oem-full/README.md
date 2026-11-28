@@ -6,6 +6,8 @@
 model from 2,700 labelled training tiles and pretrained encoders, on **one GPU**, and
 assembles the inference package (`run.sh`, inference code, `inference.json`, weights).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/oem-full/`](../../tasks/oem-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh            # all stages, in order
 # -> $OUT/main/run.sh <input_dir> <output_dir>

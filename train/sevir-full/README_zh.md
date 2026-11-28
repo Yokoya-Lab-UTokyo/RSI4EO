@@ -4,6 +4,8 @@
 
 输入：过去 13 帧 VIL（`uint8`，384 x 384）。输出：接下来的 12 帧（提前 5 到 60 分钟）。所有网络都从随机初始化开始，只用训练事件训练（不用预训练权重，不用外部数据）。
 
+> **运行环境**：在任务包 [`tasks/sevir-full/`](../../tasks/sevir-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 数据
 
 SEVIR 数据集（Veillette et al., NeurIPS 2020；在 AWS Open Data registry 上公开）的 VIL 类型，2017 年 6 月到 2018 年 12 月的事件（11,906 个）。代码从 `/app/data/train` 读取数据（需建好该路径或符号链接）：

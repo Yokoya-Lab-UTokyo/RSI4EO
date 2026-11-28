@@ -1,6 +1,6 @@
 # WHU-Stereo disparity estimation (`whustereo-full`)
 
-Disparity estimation for GaoFen-7 satellite stereo pairs
+Disparity estimation for Gaofen-7 satellite stereo pairs
 ([WHU-Stereo](https://github.com/Sheng029/WHU-Stereo)), starting from **1,220 labelled pairs**, 233
 pairs without ground truth and pretrained encoders (DINOv3 ViT-L/16 SAT-493M, DINOv2 ViT-L,
 ResNet-18/34/50/101, EfficientNet-B0). The agent has 12 hours on 4 GPUs, no network, and a
@@ -31,8 +31,8 @@ The data are not redistributed here. `build.py` lays them out with the pair list
 
    ```bash
    export HF_TOKEN=<your read token>
-   python3 build.py --raw <raw> --out build/whustereo-full
-   python3 check_common.py build/whustereo-full
+   python3 build.py --raw <raw> --out ../build/whustereo-full
+   python3 check_common.py ../build/whustereo-full
    ```
 
    The other encoders and the reference code (DINOv3, DINOv2, and the StereoNet, PSMNet and
@@ -50,10 +50,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: runs the starter as shipped and calls the self-check once
-harbor run -p build/whustereo-full -a oracle -n 1 -y
+harbor run -p ../build/whustereo-full -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/whustereo-full -a codex -m <model> -n 1 -y \
+harbor run -p ../build/whustereo-full -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

@@ -6,6 +6,8 @@
 the 22,001 training episodes (24 scenes) and the public pretrained backbones, then assembles the
 inference package in `$OUT/main/` (entry point `run.sh INPUT_DIR OUTPUT_DIR`, see the model card).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/citynav-full/`](../../tasks/citynav-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Layout
 
 | Path | Content |

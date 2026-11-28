@@ -4,6 +4,8 @@
 
 `train.sh` 在**一块 GPU** 上，用提供的 2,918 对训练图像和预训练编码器（卫星 DINOv3 ViT-L/16、DINOv2 ViT-L、ResNet-34/50/101、Swin-T、VMamba-T）训练最终集成中的每个网络，然后在 `$OUT/main/` 中组装推理流程。`$OUT/main/run.sh INPUT_DIR OUTPUT_DIR` 为每一对 `pre/NAME.tif` + `post/NAME.tif` 写出一张 8 位类别掩码（0 背景，1 完好，2 受损，3 损毁）。
 
+> **运行环境**：在任务包 [`tasks/bright-full/`](../../tasks/bright-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 目录结构
 
 | 路径 | 内容 |

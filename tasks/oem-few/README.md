@@ -33,7 +33,7 @@ lays them out with the sample lists in `splits/`.
 
    ```bash
    export HF_TOKEN=<your read token>
-   python3 build.py --raw <raw> --out build/oem-few
+   python3 build.py --raw <raw> --out ../build/oem-few
    ```
 
    OpenEarthMap (Zenodo record 7223446, 9.1 GB), the other encoders and the DINOv3/DINOv2
@@ -50,10 +50,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: trains the starter as shipped and calls the self-check once
-harbor run -p build/oem-few -a oracle -n 1 -y
+harbor run -p ../build/oem-few -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/oem-few -a codex -m <model> -n 1 -y \
+harbor run -p ../build/oem-few -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

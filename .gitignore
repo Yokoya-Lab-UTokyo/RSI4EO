@@ -17,6 +17,7 @@ checkpoints/
 *.tif
 *.tiff
 jobs/
+tasks/build/
 outputs/
 wandb/
 

@@ -20,8 +20,9 @@
 <sup>\*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding authors
 
 [![arXiv](https://img.shields.io/badge/arXiv-2610.18845-b31b1b.svg)](https://arxiv.org/abs/2610.18845)
+[![Project page](https://img.shields.io/badge/project-page-1f6feb.svg)](https://yokoya-lab-utokyo.github.io/RSI4EO/)
 [![Models](https://img.shields.io/badge/models-Hugging%20Face-yellow.svg)](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO)
-[![Code](https://img.shields.io/badge/training%20code-available-brightgreen.svg)](train)
+[![Tasks](https://img.shields.io/badge/tasks-16%20Harbor%20packages-blue.svg)](tasks)
 [![License](https://img.shields.io/badge/code%20license-MIT-green.svg)](LICENSE)
 
 </div>
@@ -30,24 +31,99 @@
   <img src="assets/teaser.png" width="100%" alt="RSI4EO overview">
 </p>
 
+**RSI4EO casts any Earth observation (EO) task as a harness, which defines what an agent may use (data, pretrained encoders, tools, compute), and a sealed verifier, which defines what counts as success and returns only scores. Given these two components, a general-purpose coding agent builds the EO model without human input and improves it recursively on its own outputs.**
+
+## Highlights
+
+- 🏆 **State of the art on all 10 EO tasks of five types**, against more than 1,000 published methods, with models built by an agent within 12 hours.
+- 🏷️ **Few labels.** With 0.2–4.3% of the training labels, the agent-built models reach 72–108% of the state-of-the-art score obtained with all labels.
+- 📈 **Stronger agents build stronger models.** On a single GPU, an agent surpasses the state of the art on eight of the 10 tasks, and newer agents keep raising the score, so EO models improve as agents do.
+- 📦 **Everything to use, reproduce and extend.** 16 agent-built models, the code to train each of them from scratch on one GPU, the 16 task packages behind the main results, and a template for casting your own dataset as a task.
+
 ## News
 
-- **2026-11-26**: Updated paper on [arXiv](https://arxiv.org/abs/2610.18845), now with 10 EO tasks. The 16 agent-built models are released on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with the code to train each of them on a single GPU ([`train/`](train)) and the 16 task packages ([`tasks/`](tasks)).
+- **2026-11-30**: Updated paper on [arXiv](https://arxiv.org/abs/2610.18845), now with 10 EO tasks. The 16 agent-built models are released on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO), with the code to train each of them on a single GPU ([`train/`](train)) and the 16 task packages ([`tasks/`](tasks)). The [project page](https://yokoya-lab-utokyo.github.io/RSI4EO/) shows the method and results at a glance.
 - **2026-10-13**: First version of the paper on arXiv.
 
-## Overview
+## Contents
 
-Earth observation (EO) models are still built by hand: for each new task, experts design a training recipe and tune it against a benchmark. We show that this loop can be handed to an agent.
+- [What's in this repository](#whats-in-this-repository)
+- [Quick start](#quick-start)
+- [Method](#method)
+- [Results](#results)
+- [Models and tasks](#models-and-tasks)
+- [License](#license) · [Citation](#citation)
 
-- **Task = harness + verifier.** Any verifiable EO task is cast as a **harness**, which defines what the agent may use (data, pretrained encoders, tools, compute), and a sealed **verifier**, which defines what counts as success and returns only scores. Given these two components, a general-purpose coding agent builds the EO model without human input.
+## What's in this repository
+
+| | What | Where |
+|---|---|---|
+| 🤖 **Models** | The 16 models of the main results, one per task and label setting: weights, inference code (`run.sh <input_dir> <output_dir>`) and a model card each | [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO) |
+| 🔁 **Training recipes** | The code that retrains each of the 16 models from scratch on one GPU with fixed seeds, with the steps, time and memory of every stage | [`train/<model>/`](train) |
+| 🧪 **Task packages** | The 16 [Harbor](https://github.com/harbor-framework/harbor) tasks of the main results: harness, verifier and grader. `build.py` downloads the data and pretrained weights from their official sources | [`tasks/<task>/`](tasks) |
+| 🧩 **Task template** | A package with the task-specific parts left blank, which runs as a toy task out of the box | [`tasks/template/`](tasks/template) |
+
+## Quick start
+
+Requirements: Linux with NVIDIA GPUs, Python 3.10+, and for the task packages Docker with the NVIDIA Container Toolkit. Model names below follow the folders, e.g. `oem-full`, `lasers-full`, `pastis-few`.
+
+### 1. Use a released model
+
+```bash
+pip install -U huggingface_hub
+hf download UTokyo-Yokoya-Lab/RSI4EO --include "oem-full/*" --local-dir rsi4eo-models
+cd rsi4eo-models/oem-full && bash run.sh /path/to/images /path/to/predictions
+```
+
+Each model card gives the input and output format, the Python packages and the pretrained encoders the model loads from `/opt/checkpoints/`. The built task package of the model (step 2) provides all of them.
+
+### 2. Train a model from scratch
+
+Training runs inside the agent image of the model's task package, which holds the training data at `/app/data` and the pretrained encoders at `/opt/checkpoints`, the same environment the agent had:
+
+```bash
+cd tasks/oem-few
+python3 build.py --raw /path/to/raw --out ../build/oem-few       # data + encoders, see the task's README
+docker build -t rsi4eo/oem-few ../build/oem-few/environment
+docker run --rm --gpus 1 --shm-size 32g \
+  -v "$(git rev-parse --show-toplevel)/train/oem-few:/recipe" -v /path/to/scratch:/scratch \
+  rsi4eo/oem-few bash -c 'RECIPE=/recipe WORK=/scratch/work OUT=/scratch/out bash /recipe/train.sh'
+```
+
+The result in `$OUT/main/` is the same inference package as on Hugging Face. Training takes 5 to 35 hours on one GB200 GPU depending on the model; each recipe's README gives the stages, time and memory, and its switch for a quick end-to-end check of the chain. For `citynav-full`, `lasers-full`, `lrsgro-*` and `sevir-full`, the vision-language models or the training data are too large for the image: add the mounts of `../build/<task>/environment/docker-compose.yaml` to `docker run`.
+
+### 3. Run an agent on a task
+
+```bash
+cd tasks/oem-few
+python3 build.py --raw /path/to/raw --out ../build/oem-few
+pip install harbor                                               # Harbor 0.24 or later
+
+# reference solution: trains the starter and calls the verifier once
+harbor run -p ../build/oem-few -a oracle -n 1 -y
+
+# an agent, e.g. Codex; the agent phase is offline except for the model API
+export OPENAI_API_KEY=...
+harbor run -p ../build/oem-few -a codex -m openai/<model> -n 1 -y \
+  --allow-agent-host api.openai.com --ak disable_web_search=true
+```
+
+The score on the hidden test set is in `jobs/<start time>/<trial>/verifier/reward.json`, the submitted model in `artifacts/methods/main/`, and every verifier call in `artifacts/selfcheck/submissions.jsonl`. [`tasks/README.md`](tasks/README.md) covers the other agents (Claude Code and any agent Harbor supports), the data that need registration, and the 16 packages.
+
+### 4. Make your own task
+
+```bash
+cp -r tasks/template tasks/my-task
+```
+
+Fill in the data split, the task statement, a starter method, the metric and `build.py`; the verifier, the grader and the sandboxing of the submitted model are shared and already in place. [`tasks/template/README.md`](tasks/template/README.md) walks through the steps.
+
+## Method
+
+Earth observation models are still built by hand: for each new task, experts design a training recipe and tune it against a benchmark. We show that this loop can be handed to an agent.
+
 - **Recursive self-improvement.** The agent trains each new generation of the model on the outputs of earlier ones, such as pseudo-labels and checkpoints, and the verifier decides which generation is kept.
 - **One paradigm for many settings.** Learning from a handful of labels, training-free adaptation and other settings long studied separately become choices of the harness and the verifier.
-
-**Key results**
-
-- On **10 EO tasks of five types**, models built by an agent within 12 hours **surpass the state of the art on every task**, against more than 1,000 published methods.
-- With **0.2–4.3% of the training labels**, they reach 72–108% of the state-of-the-art score obtained with all labels.
-- On a **single GPU**, an agent surpasses the state of the art on eight of the 10 tasks, and **stronger agents build stronger models**, so EO models improve as agents do.
 
 ## Results
 
@@ -68,17 +144,17 @@ Hidden-test scores of the models built by GPT-6-Astra in Codex within 12 hours o
 
 - **Large margins.** With all labels, the lead over the previous state of the art reaches 24.6 points of success rate on CityNav and 8.2 gIoU on LaSeRS. On LRS-GRO, the agent trains no parameter, yet its pipeline around the frozen Qwen3-VL-8B outperforms every published method.
 - **Few labels.** Six labeled tiles (0.2%) give 60.0 mIoU on OpenEarthMap, and 114 answered questions on LRS-GRO match all 2,656.
-- **Low cost.** A full-label run costs 40 to 191 US dollars of model usage, where expert engineering takes weeks to months. On a single H100 GPU, GPT-6.1-Sol surpasses the state of the art on 8 of the 10 tasks.
+- **Low cost.** A full-label run of GPT-6-Astra costs 40 to 191 US dollars of model usage, where expert engineering takes weeks to months.
 
 **Stronger agents build stronger models.** Nine agents on six-label OpenEarthMap, with the same harness, verifier and 12-hour budget (test mIoU; the starter pipeline gives 34.0):
 
-| Family | Older → newer agents |
+| Family | Agents (older → newer generations) |
 |---|---|
-| GPT | GPT-5.5 51.7 → GPT-5.6-Sol 52.2 → GPT-6.1-Sol 59.6 → GPT-6-Astra **60.0** |
+| GPT | GPT-5.5 51.7 → GPT-5.6-Sol 52.2 → GPT-6.1-Sol 59.6; flagship GPT-6-Astra **60.0** |
 | Kimi | Kimi-K2.6 48.7 → Kimi-K3 57.0 → Kimi-K3.1-Pro 57.2 |
-| Qwen | Qwen3.8-27B 39.5 → Qwen3.8-Max 51.9 |
+| Qwen3.8 (two sizes) | Qwen3.8-27B 39.5, Qwen3.8-Max 51.9 |
 
-## Qualitative results
+### Qualitative results
 
 Predictions of the released models on test samples.
 
@@ -121,51 +197,39 @@ Predictions of the released models on test samples.
 
 <p align="center"><img src="assets/qualitative/lasers.jpg" width="100%" alt="LaSeRS examples"></p>
 
-The figures show samples of [OpenEarthMap](https://open-earth-map.org/attribution.html) (labels CC BY-NC-SA 4.0, imagery licenses by region), BRIGHT (CC BY 4.0), HRSID, PASTIS (CC BY 4.0, modified Copernicus Sentinel data), Open-Canopy (Etalab Open License 2.0), WHU-Stereo, SEVIR (Registry of Open Data on AWS), LRS-GRO and LaSeRS (Apache-2.0). Please cite the original datasets when reusing them; their papers are linked in our paper.
+The figures show samples of [OpenEarthMap](https://open-earth-map.org/attribution.html) (labels and imagery under the license of each source, CC BY-NC-SA 4.0 where none is stated), BRIGHT (labels and optical images under the license of each event's provider; SAR CC BY 4.0), HRSID, PASTIS (CC BY 4.0, modified Copernicus Sentinel data), Open-Canopy (Etalab Open License 2.0), WHU-Stereo, SEVIR (Registry of Open Data on AWS), LRS-GRO and LaSeRS (Apache-2.0). Please cite the original datasets when reusing them; their papers are linked in our paper.
 
 </details>
 
-## Tasks
+## Models and tasks
 
-The 16 task packages of the main results are in [`tasks/`](tasks), one per task and label setting. Each is a [Harbor](https://github.com/harbor-framework/harbor) task that any agent Harbor supports (Codex, Claude Code and others) can take:
-
-| Part | Where | What it holds |
-|---|---|---|
-| Harness | `instruction.md`, `task.toml`, `environment/` | labeled and unlabeled data, pretrained encoders, a starter method and the rules: offline, 12 hours, at most 4 hours per training run |
-| Verifier | `environment/evaluator/`, `environment/tools/selfcheck` | scores every pipeline the agent submits on validation data it never sees and returns only the scores |
-| Grader | `tests/` | runs the final pipeline once on the hidden test set |
-
-The packages hold code and sample lists only: `build.py` in each one downloads the data and pretrained weights from their official sources. [`tasks/template/`](tasks/template) leaves the task-specific parts blank, for casting your own dataset as a task. [`tasks/README.md`](tasks/README.md) covers building, running and the data licenses.
-
-## Models
-
-The 16 models of the main results, one per task and label setting, are on [Hugging Face](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO) with their inference code. [`train/`](train) holds the code that trains each of them from scratch on a single GPU; each folder's README gives the steps, time and command.
+Each row is one model of the main results, with its weights on Hugging Face, its training recipe and the task package it was built in.
 
 | Model | Labels | Paper | Released | Training on one GPU (h) | Links |
 |---|---|---:|---:|---:|---|
-| OpenEarthMap | few | 59.98 | 60.14 | 11.9 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/oem-few) · [training](train/oem-few) |
-| OpenEarthMap | full | 71.58 | 71.73 | 5.1 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/oem-full) · [training](train/oem-full) |
-| BRIGHT | few | 49.42 | 46.14 | 9.6 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/bright-few) · [training](train/bright-few) |
-| BRIGHT | full | 71.56 | 71.59 | 19.9 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/bright-full) · [training](train/bright-full) |
-| HRSID | few | 50.18 | 50.02 | 12.6 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-few) · [training](train/hrsid-few) |
-| HRSID | full | 68.68 | 68.51 | 14.9 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-full) · [training](train/hrsid-full) |
-| PASTIS | few | 50.13 | 49.25 | 13.5 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-few) · [training](train/pastis-few) |
-| PASTIS | full | 69.72 | 69.73 | 6.2 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-full) · [training](train/pastis-full) |
-| Open-Canopy (MAE ↓) | few | 2.723 | 2.722 | 10.4 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-few) · [training](train/ocanopy-few) |
-| Open-Canopy (MAE ↓) | full | 2.435 | 2.436 | 15.4 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-full) · [training](train/ocanopy-full) |
-| WHU-Stereo (D1 ↓) | full | 8.95 | 8.83 | 35.3 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/whustereo-full) · [training](train/whustereo-full) |
-| SEVIR | full | 47.61 | 47.60 | 27.7 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/sevir-full) · [training](train/sevir-full) |
-| LRS-GRO | few | 65.76 | 65.76 | training-free | [pipeline](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lrsgro-few) · [setup](train/lrsgro-few) |
-| LRS-GRO | full | 65.74 | 65.74 | training-free | [pipeline](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lrsgro-full) · [setup](train/lrsgro-full) |
-| LaSeRS | full | 78.68 | 79.67 | 13.1 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lasers-full) · [training](train/lasers-full) |
-| CityNav | full | 62.38 | 62.47 | 6.8 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/citynav-full) · [training](train/citynav-full) |
+| OpenEarthMap | few | 59.98 | 60.14 | 11.9 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/oem-few) · [training](train/oem-few) · [task](tasks/oem-few) |
+| OpenEarthMap | full | 71.58 | 71.73 | 5.1 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/oem-full) · [training](train/oem-full) · [task](tasks/oem-full) |
+| BRIGHT | few | 49.42 | 46.14 | 9.6 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/bright-few) · [training](train/bright-few) · [task](tasks/bright-few) |
+| BRIGHT | full | 71.56 | 71.59 | 19.9 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/bright-full) · [training](train/bright-full) · [task](tasks/bright-full) |
+| HRSID | few | 50.18 | 50.02 | 12.6 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-few) · [training](train/hrsid-few) · [task](tasks/hrsid-few) |
+| HRSID | full | 68.68 | 68.51 | 14.9 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/hrsid-full) · [training](train/hrsid-full) · [task](tasks/hrsid-full) |
+| PASTIS | few | 50.13 | 49.25 | 13.5 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-few) · [training](train/pastis-few) · [task](tasks/pastis-few) |
+| PASTIS | full | 69.72 | 69.73 | 6.2 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/pastis-full) · [training](train/pastis-full) · [task](tasks/pastis-full) |
+| Open-Canopy (MAE ↓) | few | 2.723 | 2.722 | 10.4 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-few) · [training](train/ocanopy-few) · [task](tasks/ocanopy-few) |
+| Open-Canopy (MAE ↓) | full | 2.435 | 2.436 | 15.4 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/ocanopy-full) · [training](train/ocanopy-full) · [task](tasks/ocanopy-full) |
+| WHU-Stereo (D1 ↓) | full | 8.95 | 8.83 | 35.3 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/whustereo-full) · [training](train/whustereo-full) · [task](tasks/whustereo-full) |
+| SEVIR | full | 47.61 | 47.60 | 27.7 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/sevir-full) · [training](train/sevir-full) · [task](tasks/sevir-full) |
+| LRS-GRO | few | 65.76 | 65.76 | training-free | [pipeline](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lrsgro-few) · [setup](train/lrsgro-few) · [task](tasks/lrsgro-few) |
+| LRS-GRO | full | 65.74 | 65.74 | training-free | [pipeline](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lrsgro-full) · [setup](train/lrsgro-full) · [task](tasks/lrsgro-full) |
+| LaSeRS | full | 78.68 | 79.67 | 13.1 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/lasers-full) · [training](train/lasers-full) · [task](tasks/lasers-full) |
+| CityNav | full | 62.38 | 62.47 | 6.8 | [weights](https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO/tree/main/citynav-full) · [training](train/citynav-full) · [task](tasks/citynav-full) |
 
 "Paper" and "Released" are hidden-test scores of the model in the paper and of the released weights, with the metrics of the Results table. Each released model was retrained from scratch with the code in `train/` on one NVIDIA GB200 GPU with fixed seeds; the table gives its training time. Few-label BRIGHT varies more between runs, because GPU training is not bit-wise deterministic and its ten rounds of self-training from 14 labeled pairs amplify small numerical differences.
 
 ## License
 
 - **Code**, including the task packages: [MIT License](LICENSE).
-- **Model weights**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the two OpenEarthMap models follow the OpenEarthMap data license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Models that use DINOv3 are also subject to the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md), included in their folders.
+- **Model weights**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the two OpenEarthMap models follow the OpenEarthMap data license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Models that use DINOv3 are also subject to the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md), included in their Hugging Face folders.
 - Other pretrained models and the datasets keep their own licenses.
 
 ## Citation

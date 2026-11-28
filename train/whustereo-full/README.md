@@ -5,9 +5,11 @@
 `train.sh` trains, on **one GPU**, every network that the final pipeline depends on (six stereo
 networks, two per-pair offset networks and the fusion head, plus the intermediate networks and
 prediction caches they are built from) and assembles the inference package in `$OUT/main`
-(`run.sh`, inference code, `inference.json`, nine weight files). Inputs are GaoFen-7 epipolar
+(`run.sh`, inference code, `inference.json`, nine weight files). Inputs are Gaofen-7 epipolar
 stereo pairs (single-band `uint16`, 1024 x 1024); outputs are `float32` disparity maps of the
 left image.
+
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/whustereo-full/`](../../tasks/whustereo-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
 
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh      # all stages, in order (~35 GPU hours)

@@ -26,11 +26,11 @@ from its public bucket (14 HDF5 files and `CATALOG.csv`, about 147 GB, no accoun
 the event and sample lists in `splits/`. Build (Python 3.10+, `pip install numpy h5py`):
 
 ```bash
-python3 build.py --raw <raw> --out build/sevir-full --download
-python3 check_common.py build/sevir-full
+python3 build.py --raw <raw> --out ../build/sevir-full --download
+python3 check_common.py ../build/sevir-full
 ```
 
-The sets (about 165 GB) are too large to copy into images: they go to `build/sevir-full/mounts/`, and the compose files bind them read-only into the
+The sets (about 165 GB) are too large to copy into images: they go to `../build/sevir-full/mounts/`, and the compose files bind them read-only into the
 containers with the absolute path `build.py` wrote into them. Run `build.py` again if you move the
 built task.
 Please check the terms of use of SEVIR.
@@ -42,10 +42,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: runs the starter as shipped and calls the self-check once
-harbor run -p build/sevir-full -a oracle -n 1 -y
+harbor run -p ../build/sevir-full -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/sevir-full -a codex -m <model> -n 1 -y \
+harbor run -p ../build/sevir-full -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

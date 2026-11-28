@@ -7,6 +7,8 @@ intact, damaged, destroyed) on **one GPU** from 14 labelled optical/SAR pairs, 2
 pairs and public pretrained backbones, and assembles the inference package `$OUT/main/` (entry
 point `run.sh <input_dir> <output_dir>`).
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/bright-few/`](../../tasks/bright-few), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Inputs
 
 | What | Where |

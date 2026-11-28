@@ -31,7 +31,7 @@ lays them out with the sample lists in `splits/`.
 
    ```bash
    export HF_TOKEN=<your read token>
-   python3 build.py --raw <raw> --out build/pastis-few --download
+   python3 build.py --raw <raw> --out ../build/pastis-few --download
    ```
 
    The other encoders and the DINOv3/DINOv2 reference code are downloaded automatically and
@@ -48,10 +48,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: trains the starter as shipped and calls the self-check once
-harbor run -p build/pastis-few -a oracle -n 1 -y
+harbor run -p ../build/pastis-few -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/pastis-few -a codex -m <model> -n 1 -y \
+harbor run -p ../build/pastis-few -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 
@@ -72,8 +72,8 @@ The reference solution scores about 0.14 test mIoU.
 |---|---|
 | `instruction.md`, `task.toml` | task statement and Harbor configuration |
 | `environment/` | agent image: `Dockerfile`, `requirements.txt`, the starter in `methods/main/`, the `selfcheck` client in `tools/` |
-| `environment/evaluator/` | self-check service: runs a submitted pipeline on the validation seriess with the grader's code |
-| `tests/` | grader: runs `/app/methods/main/run.sh` once on the test seriess and scores the masks |
+| `environment/evaluator/` | self-check service: runs a submitted pipeline on the validation series with the grader's code |
+| `tests/` | grader: runs `/app/methods/main/run.sh` once on the test series and scores the masks |
 | `solution/solve.sh` | reference solution |
 | `splits/` | series ids of each part: `labelled.txt`, `unlabelled.txt`, `val.txt`, `test.txt` |
 | `build.py`, `check_common.py` | build the full task; check the files the three images must share |

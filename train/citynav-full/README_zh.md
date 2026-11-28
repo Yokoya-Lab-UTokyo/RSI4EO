@@ -4,6 +4,8 @@
 
 `train.sh` 在**单块 GPU** 上，用 22,001 个训练回合（24 个场景）和公开的预训练骨干网络，训练 CityNav 导航策略中所有需要学习的组件，然后在 `$OUT/main/` 中组装推理包（入口 `run.sh INPUT_DIR OUTPUT_DIR`，见模型卡）。
 
+> **运行环境**：在任务包 [`tasks/citynav-full/`](../../tasks/citynav-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 目录结构
 
 | 路径 | 内容 |

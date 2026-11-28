@@ -4,6 +4,8 @@
 
 `train.sh` 在**一块 GPU** 上训练最终的三网络高度回归集成背后的四个网络，并在 `$OUT/main` 中组装推理包（`run.sh`、推理代码、`configs/inference.json`、三个权重文件）。输入是 SPOT 6-7 的四波段图块（红、绿、蓝、近红外，1.5 m）；输出是以分米为单位的 uint16 高度图。
 
+> **运行环境**：在任务包 [`tasks/ocanopy-full/`](../../tasks/ocanopy-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh      # all stages, in order
 SMOKE_TEST=1 OUT=... WORK=... bash train.sh                   # short end-to-end test (60 steps per run)

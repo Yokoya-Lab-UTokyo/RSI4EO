@@ -4,6 +4,8 @@
 
 `train.sh` 在**一块 GPU** 上训练最终流程所依赖的全部网络（六个立体匹配网络、两个逐对偏移网络和融合头，以及构建它们所需的中间网络和预测缓存），并在 `$OUT/main` 中组装推理包（`run.sh`、推理代码、`inference.json`、九个权重文件）。输入是高分七号（GaoFen-7）的核线立体像对（单波段 `uint16`，1024 x 1024）；输出是左图的 `float32` 视差图。
 
+> **运行环境**：在任务包 [`tasks/whustereo-full/`](../../tasks/whustereo-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh      # all stages, in order (~35 GPU hours)
 # -> $OUT/main/run.sh <input_dir> <output_dir>

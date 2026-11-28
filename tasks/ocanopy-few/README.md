@@ -31,7 +31,7 @@ lays them out with the sample lists in `splits/`.
 
    ```bash
    export HF_TOKEN=<your read token>
-   python3 build.py --raw <raw>/canopy_height --out build/ocanopy-few --download --workers 16
+   python3 build.py --raw <raw>/canopy_height --out ../build/ocanopy-few --download --workers 16
    ```
 
    Every tile of `splits/` is cut from the yearly mosaics as a 667 x 667 window; tile ids are
@@ -48,10 +48,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: trains the starter as shipped and calls the self-check once
-harbor run -p build/ocanopy-few -a oracle -n 1 -y
+harbor run -p ../build/ocanopy-few -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/ocanopy-few -a codex -m <model> -n 1 -y \
+harbor run -p ../build/ocanopy-few -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

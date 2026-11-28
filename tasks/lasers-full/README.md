@@ -32,15 +32,15 @@ The data are not redistributed here. `build.py` lays them out with the query lis
 
    ```bash
    export HF_TOKEN=<your read token>
-   python3 build.py --raw <raw> --out build/lasers-full --download
-   python3 check_common.py build/lasers-full
+   python3 build.py --raw <raw> --out ../build/lasers-full --download
+   python3 check_common.py ../build/lasers-full
    ```
 
    The encoders, Qwen3-VL, SAM 2.1 and the DINOv3/DINOv2 reference code are downloaded at pinned
    versions and checked against `SHA256SUMS` and `hf_models.sha256`. Images are the official
    files; masks are written from the official annotations.
 
-Qwen3-VL and SAM 2.1 (31 GB) go to `build/lasers-full/mounts/`, and the compose files bind them read-only into the
+Qwen3-VL and SAM 2.1 (31 GB) go to `../build/lasers-full/mounts/`, and the compose files bind them read-only into the
 containers with the absolute path `build.py` wrote into them. Run `build.py` again if you move the
 built task.
 Please check the terms of use of LaSeRS and of the models.
@@ -52,10 +52,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: runs the starter as shipped and calls the self-check once
-harbor run -p build/lasers-full -a oracle -n 1 -y
+harbor run -p ../build/lasers-full -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/lasers-full -a codex -m <model> -n 1 -y \
+harbor run -p ../build/lasers-full -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

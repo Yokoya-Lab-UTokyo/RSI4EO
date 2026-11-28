@@ -4,6 +4,8 @@
 
 SAR 图像中的舰船检测和实例分割（HRSID：从 Sentinel-1B、TerraSAR-X 和 TanDEM-X 场景中切出的 800 x 800 像素切片，每像素 0.5-3 m，8 位 JPEG，三个通道都是 SAR 强度）。训练数据：36 张有标注的图像（109 艘船）和 3,054 张无标注图像组成的数据池。评分：单一类别 `ship` 的 COCO mask AP（IoU 0.50:0.95）。
 
+> **运行环境**：在任务包 [`tasks/hrsid-few/`](../../tasks/hrsid-few) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 `train.sh` 在一块 GPU 上，用 36 张有标注的训练图像、无标注数据和 ImageNet / DINOv2 / DINOv3-SAT 预训练编码器，经过五轮自训练训练出模型的 17 个网络，并在 `$OUT/main` 中组装推理流程（代码 + 17 个权重文件）。之后 `$OUT/main/run.sh INPUT_DIR OUTPUT_DIR` 会为每张图像写出一个实例 JSON 文件。
 
 ## 运行

@@ -7,6 +7,8 @@ height-regression ensemble and assembles the inference package in `$OUT/main` (`
 inference code, `configs/inference.json`, the three weight files). Inputs are SPOT 6-7 four-band
 tiles (red, green, blue, near infrared, 1.5 m); outputs are uint16 height maps in decimetres.
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/ocanopy-full/`](../../tasks/ocanopy-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ```sh
 OUT=/path/to/output WORK=/path/to/scratch bash train.sh      # all stages, in order
 SMOKE_TEST=1 OUT=... WORK=... bash train.sh                   # short end-to-end test (60 steps per run)

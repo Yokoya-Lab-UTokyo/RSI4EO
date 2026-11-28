@@ -7,6 +7,8 @@ Sentinel-1B, TerraSAR-X and TanDEM-X scenes, 0.5-3 m per pixel, 8-bit JPEG with 
 intensity in all three channels). Training data: 36 annotated images (109 ships) and a pool of
 3,054 unannotated images. Score: COCO mask AP (IoU 0.50:0.95) of the single class `ship`.
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/hrsid-few/`](../../tasks/hrsid-few), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 `train.sh` trains the 17 networks of the model on one GPU from the 36 annotated training images,
 the unannotated pool and ImageNet / DINOv2 / DINOv3-SAT pretrained encoders, with five rounds of
 self-training, and assembles the inference pipeline (code + 17 weight files) in `$OUT/main`.

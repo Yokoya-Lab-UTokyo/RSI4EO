@@ -6,6 +6,8 @@ Trains every learned component of the LaSeRS segmentation pipeline (Qwen3-VL LoR
 a category segmenter, SAM 2.1 decoders, crop classifiers and a query router) on the LaSeRS
 training split, stage by stage, and assembles the inference pipeline in `$OUT/main`.
 
+> **Environment.** Run the recipe inside the agent image of the task package [`tasks/lasers-full/`](../../tasks/lasers-full), which provides the paths below (`/app/data`, `/opt/checkpoints`); [Quick start](../../README.md#2-train-a-model-from-scratch) in the main README shows the commands.
+
 ## Data and base models
 
 * LaSeRS training split, at `/app/data/train` (create the path or a symbolic link):

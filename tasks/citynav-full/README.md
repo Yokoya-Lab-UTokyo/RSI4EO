@@ -39,14 +39,14 @@ The data are not redistributed here. `build.py` rasterises the scenes and lays e
 
    ```bash
    export HF_TOKEN=<your read token>
-   python3 build.py --citynav <citynav> --sensaturban <dir with *.ply> --out build/citynav-full
-   python3 check_common.py build/citynav-full
+   python3 build.py --citynav <citynav> --sensaturban <dir with *.ply> --out ../build/citynav-full
+   python3 check_common.py ../build/citynav-full
    ```
 
    The encoders, Qwen3-VL and the DINOv3/DINOv2 reference code are downloaded at pinned versions
    and checked against `SHA256SUMS` and `hf_models.sha256`.
 
-Qwen3-VL (29 GB) goes to `build/citynav-full/mounts/`, and the compose files bind it read-only into the
+Qwen3-VL (29 GB) goes to `../build/citynav-full/mounts/`, and the compose files bind it read-only into the
 containers with the absolute path `build.py` wrote into them. Run `build.py` again if you move the
 built task.
 The simulator in `environment/citynav/` is partly ported from the official CityNav code (MIT
@@ -60,10 +60,10 @@ Docker with GPU support).
 
 ```bash
 # reference solution: runs the starter as shipped and calls the self-check once
-harbor run -p build/citynav-full -a oracle -n 1 -y
+harbor run -p ../build/citynav-full -a oracle -n 1 -y
 
 # an agent, e.g. Codex; the agent phase has no network except the model API host
-harbor run -p build/citynav-full -a codex -m <model> -n 1 -y \
+harbor run -p ../build/citynav-full -a codex -m <model> -n 1 -y \
   --allow-agent-host <model API host> --ak disable_web_search=true
 ```
 

@@ -4,6 +4,8 @@
 
 在 LaSeRS 训练集上逐阶段训练 LaSeRS 分割流程中所有需要学习的组件（Qwen3-VL LoRA 定位器、类别分割器、SAM 2.1 解码器、裁剪块分类器和查询路由器），并在 `$OUT/main` 中组装推理流程。
 
+> **运行环境**：在任务包 [`tasks/lasers-full/`](../../tasks/lasers-full) 的智能体镜像里运行，下文的路径（`/app/data`、`/opt/checkpoints`）就是镜像里的路径；命令见主 README 的[快速上手](../../README_zh.md#2-从零训练模型)。
+
 ## 数据和基础模型
 
 * LaSeRS 训练集，放在 `/app/data/train`（建立该路径或符号链接）：`images/`、`queries.json`（23,939 条查询）、`annotations.json`（每条查询按顺序给出目标类别及其框）和 `labels/<id>_<k>.png`（每条查询的第 k 个目标掩膜）。
