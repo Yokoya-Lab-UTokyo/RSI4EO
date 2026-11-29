@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI4EO：将任意遥感任务转化为递归自我改进</title>
+<meta name="description" content="通用编程智能体无需人工介入构建遥感模型，在 10 个任务上全部超过此前最好水平，对比的已发表方法超过 1,000 个。">
+<meta property="og:title" content="RSI4EO：人类亲手打造的最后一个遥感模型？将任意遥感任务转化为递归自我改进">
+<meta property="og:description" content="智能体在 12 小时内构建的模型，在 5 类、10 个遥感任务上全部超过此前最好水平。">
+<meta property="og:image" content="https://yokoya-lab-utokyo.github.io/RSI4EO/static/img/hero_poster_zh.jpg">
+<meta property="og:url" content="https://yokoya-lab-utokyo.github.io/RSI4EO/zh/">
+<meta property="og:locale" content="zh_CN">
+<link rel="alternate" hreflang="en" href="https://yokoya-lab-utokyo.github.io/RSI4EO/">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="zh-CN" href="https://yokoya-lab-utokyo.github.io/RSI4EO/zh/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <nav class="lang" aria-label="语言"><a href="../" lang="en" hreflang="en">EN</a><span>/</span><b>中文</b></nav>
+  <div class="wrap wide">
+    <p class="kicker">RSI4EO · 遥感的递归自我改进</p>
+    <h1>The Last Remote Sensing Model Built by Humans?<br>
+      Casting <em>Any</em> Earth Observation Task <br>as Recursive Self-Improvement</h1>
+    <p class="title-zh">人类亲手打造的最后一个遥感模型？将任意遥感任务转化为递归自我改进</p>
+    <p class="authors">
+      <span>Sijie Zhao<sup>1*</sup></span>
+      <span>Zeqi Zhou<sup>1*</sup></span>
+      <span>Heli Qi<sup>2</sup></span>
+      <span>Xuanchao Fu<sup>2</sup></span>
+      <span>Minghao Liu<sup>1</sup></span>
+      <span>Zhuo Zheng<sup>3</sup></span>
+      <span>Junshi Xia<sup>2</sup></span>
+      <span>Junjue Wang<sup>1,2</sup></span>
+      <span>Weihao Xuan<sup>1,2†</sup></span>
+      <span>Naoto Yokoya<sup>1,2†</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>东京大学 &nbsp; <sup>2</sup>理化学研究所 &nbsp; <sup>3</sup>斯坦福大学
+      <br><span class="note">* 共同第一作者 &nbsp; † 通讯作者</span></p>
+    <nav class="buttons">
+      <a class="btn" href="https://arxiv.org/abs/2610.18845"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>代码</a>
+      <a class="btn" href="https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO"><span class="emoji">🤗</span>模型</a>
+      <a class="btn" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/tasks"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l3 3-3 3M12 15h5" fill="none" stroke="currentColor" stroke-width="2"/></svg>任务包</a>
+      <a class="btn" href="../static/video/rsi4eo_teaser_zh.mp4"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>视频</a>
+      <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2"/></svg>BibTeX</a>
+    </nav>
+  </div>
+  <div class="wrap wide">
+    <figure class="teaser-video">
+      <video autoplay muted loop playsinline poster="../static/img/hero_poster_zh.jpg">
+        <source src="../static/video/hero_zh.mp4" type="video/mp4">
+      </video>
+      <figcaption>编程智能体在只有 6 张标注的 OpenEarthMap 上运行 12 小时。左：到当前为止最好的 verifier 分数。右：各代模型给同一张无标注图块打的标注，这些标注又用来训练下一代（取自同一流程的从零复现）。</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录"><div class="toc-in"><a href="#method">方法</a><a href="#results">主结果</a><a href="#generations">自我改进</a><a href="#agents">更强的智能体</a><a href="#labels">少量标注</a><a href="#disaster">新灾害</a><a href="#verifier">不过拟合</a><a href="#single-gpu">单张 GPU</a><a href="#qualitative">效果图</a><a href="#release">开源</a><a href="#bibtex">BibTeX</a></div></nav>
+
+<main>
+<section class="wrap tldr">
+  <p><strong>我们把构建遥感（EO）模型的整件事交给编程智能体。</strong>
+  任何可验证的遥感任务都可以表述为一个 <span class="hl-h">harness</span> 和一个封闭的 <span class="hl-v">verifier</span>：harness 规定智能体可以用什么，verifier
+  规定什么算成功，并且只返回分数。有了这两个组件，通用编程智能体无需人工介入就能构建模型，并基于自身的产出递归地改进它。</p>
+</section>
+
+<section class="wrap stats">
+  <div class="stat"><b>10 / 10</b><span>个遥感任务上，智能体构建的模型超过此前最好水平</span></div>
+  <div class="stat"><b>1,000+</b><span>个已发表方法参与对比，覆盖 5 类遥感任务</span></div>
+  <div class="stat"><b>0.2–4.3%</b><span>的训练标注，就能达到此前最好水平的 72–108%</span></div>
+  <div class="stat"><b>12 小时</b><span>每个任务的时限，离线运行，全程无人介入</span></div>
+</section>
+
+<section class="wrap" id="method">
+  <h2>方法概览</h2>
+  <figure class="fig"><img src="../static/img/paper/teaser_loop.png" alt="RSI4EO 总览" loading="lazy"></figure>
+  <div class="three">
+    <div class="card">
+      <h3><span class="dot h"></span>Harness</h3>
+      <p>数据、预训练权重、软件库和算力：智能体可以使用的一切。少标注学习、免训练适配、新灾害响应，都只是 harness 和 verifier 的不同设定。</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot v"></span>封闭的 verifier</h3>
+      <p>在智能体看不到的数据上运行它提交的每个流程，只返回分数。隐藏测试集只给最终流程评一次分。</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot r"></span>递归</h3>
+      <p>每一代模型都建立在上一代的产出之上：伪标签、模型权重和它自己的预测。由 verifier 决定保留哪一代。</p>
+    </div>
+  </div>
+  <div class="two figs-small">
+    <figure class="fig"><img src="../static/img/paper/sealed_verifier.png" alt="封闭的 verifier" loading="lazy"><figcaption>提交一个流程，只返回一个分数。</figcaption></figure>
+    <figure class="fig"><img src="../static/img/paper/mechanisms.png" alt="自我改进的三个层面" loading="lazy"><figcaption>每一代可以在三个层面上借鉴上一代，用哪个层面由智能体决定。</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="results">
+  <h2>10 个任务，全部超过此前最好水平</h2>
+  <p class="lead">GPT-6-Astra（在 Codex 中运行）12 小时内构建的模型，和各基准已发表的最好结果对比，分数均为隐藏测试集结果。取 10 个任务的中位数，智能体的领先幅度约等于这些基准从经典方法到此前最好水平全部进步的一半。</p>
+  <div class="tasks" id="task-grid"></div>
+  <p class="small">大号数字：使用全部训练标注时领先此前最好水平（SOTA）的幅度；↓ 表示越低越好。LRS-GRO 上智能体不训练任何参数，其流程调用的是冻结的 Qwen3-VL-8B。</p>
+</section>
+
+<section class="wrap" id="generations">
+  <h2>看模型自我改进</h2>
+  <p class="lead">两个任务，两种输出。每个视图在同一批样例上，依次展示一个智能体在一次运行中保留的各个模型及其 verifier 分数：一个是给土地覆盖打标注的各代自训练模型，一个是按文字描述驾驶无人机、逐步叠加组件的策略。</p>
+  <div class="task-switch" id="gen-switch" role="tablist">
+    <button type="button" class="active" data-pane="gen-oem">OpenEarthMap<small>土地覆盖</small></button>
+    <button type="button" data-pane="gen-citynav">CityNav<small>导航</small></button>
+  </div>
+
+  <div class="task-pane" id="gen-oem">
+  <p class="task-lead">OpenEarthMap，只有 6 张带标注的图块。每一代保留的模型为 4,194 张无标注图块生成标注，用来训练下一代。经过八代，verifier mIoU 从 53.0 升到 61.9；最后智能体还写好脚本，让这个循环无需它介入即可自动运行。</p>
+  <div class="viewer">
+    <div class="tile-tabs" id="tile-tabs"></div>
+    <div class="viewer-panes">
+      <figure><img id="v-img" alt="无标注图块"><figcaption>无标注图块</figcaption></figure>
+      <figure><img id="v-lab" alt="所选代数的标注"><figcaption id="v-cap"></figcaption></figure>
+      <div class="viewer-side">
+        <div class="gen-big"><span>代数</span><b id="v-gen">0</b></div>
+        <div class="gen-big"><span>Verifier mIoU</span><b id="v-score">53.0</b></div>
+        <input type="range" id="v-slider" min="0" max="7" step="1" value="0" aria-label="代数">
+        <div class="slider-scale"><span>0</span><span>7</span></div>
+        <button class="play" id="v-play" type="button">▶ 播放</button>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+    <p class="small">标注取自同一流程的从零复现；深色像素低于置信度阈值，不用于训练。影像：OpenEarthMap（Xia et al., 2023），各地区的许可见 <a href="https://open-earth-map.org/attribution.html">open-earth-map.org/attribution</a>。</p>
+  </div>
+  </div>
+
+  <div class="task-pane" id="gen-citynav" hidden>
+  <p class="task-lead">CityNav：无人机已从 50 米高空测绘过整座城市，要按文字描述飞到目标地点。12 小时里，智能体先后叠加了学习得到的先验、视觉精修器和微调的视觉语言定位器，verifier 成功率从 26.5% 升到 60.0%。</p>
+  <div class="viewer">
+    <div class="tile-tabs" id="cn-tabs"></div>
+    <p class="cn-desc" id="cn-desc"><small>指令</small><span></span></p>
+    <div class="viewer-panes">
+      <figure>
+        <div class="cn-stack"><img id="cn-img1" alt="航拍图"><svg id="cn-svg1"></svg><div class="scale-bar" id="cn-scale"></div></div>
+        <figcaption>起点和目标</figcaption>
+      </figure>
+      <figure>
+        <div class="cn-stack"><img id="cn-img2" alt="航拍图"><img id="cn-heat" class="heat" alt=""><svg id="cn-svg2"></svg></div>
+        <figcaption id="cn-cap">航迹</figcaption>
+      </figure>
+      <div class="viewer-side">
+        <div class="gen-big"><span>阶段</span><b id="cn-stage">1</b><small id="cn-stagename"></small></div>
+        <div class="gen-big"><span>Verifier 成功率</span><b id="cn-score">26.5%</b></div>
+        <input type="range" id="cn-slider" min="0" max="3" step="1" value="0" aria-label="阶段">
+        <div class="slider-scale"><span>第一阶段</span><span>最终</span></div>
+        <button class="play" id="cn-play" type="button">▶ 播放</button>
+        <div class="cn-outcome" id="cn-outcome"></div>
+        <ul class="legend">
+          <li><i class="round" style="background:#fff"></i>起点</li>
+          <li><i class="round" style="background:rgba(34,197,94,.35);border-color:#22c55e"></i>目标，20 米</li>
+          <li><i class="line" style="background:#38bdf8"></i>航迹</li>
+          <li><i style="background:linear-gradient(90deg,#ff8a2a,#ffe25a)"></i>预测的目标位置</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small">图中为训练集回合，由各阶段选出的模型在模拟器中飞行，取自该流程的从零复现；verifier 分数是原运行在 2,826 个未见过的验证回合上的分数。航拍图由 SensatUrban 点云渲染（Hu et al., 2021；CC BY-NC-SA，仅限非商业用途）；回合和描述出自 CityNav（Lee et al., 2024；CC BY 4.0）。</p>
+  </div>
+  </div>
+
+  <figure class="fig"><img src="../static/img/paper/runs3.png" alt="一次运行内的进展、自训练谱系、verifier 与隐藏测试集的对比" loading="lazy">
+    <figcaption>(a) verifier 分数的最终涨幅，一半在 0.8 小时内达到，90% 在 4.0 小时内达到（16 次运行的中位数）。(b) 上面 OpenEarthMap 的自训练谱系。(c) 隐藏测试集分数与 verifier 分数的对比，详见下文<a href="#verifier">“不会对 verifier 过拟合”</a>。</figcaption></figure>
+</section>
+
+<section class="wrap" id="agents">
+  <h2>智能体越强，造出的模型越强</h2>
+  <p class="lead">同一个任务（只有 6 张标注的 OpenEarthMap），harness、verifier 和 12 小时预算都不变，只换智能体。GPT 和 Kimi 系列从最早到最新的三代，构建的模型分别提高 7.9 和 8.5 mIoU：智能体进步，遥感模型也跟着进步。</p>
+  <div class="agents" id="agent-chart"></div>
+  <p class="small">隐藏测试集 mIoU。所有智能体拿到的起始流程得分为 34.0。</p>
+</section>
+
+<section class="wrap" id="labels">
+  <h2>少量标注就够了</h2>
+  <p class="lead"><b>6 张标注图块</b>或 <b>114 道带答案的问题</b>，就能接近甚至超过用全部标注的方法。在六个少标注任务上，0.2–4.3% 的训练标注就能达到此前最好水平（用全部标注）的 72–108%。</p>
+  <div class="fl-blocks">
+    <div class="fl-block">
+      <figure class="fl-pics"><img src="../static/img/findings/oem_six_tiles.jpg" alt="OpenEarthMap 的 6 张标注训练图块，对角线上方是影像，下方是标注" loading="lazy"></figure>
+      <div class="fl-name"><b>OpenEarthMap · 土地覆盖制图</b><span>6 张标注图块，每个大洲 1 张</span></div>
+      <div class="hb" id="fl-oem"></div>
+      <p class="fl-sum"><b>6 张图块</b>（0.2%）就达到此前最好水平（用全部标注）的 <b>89%</b>。</p>
+    </div>
+    <div class="fl-block">
+      <figure class="fl-pics two-pics"><img src="../static/img/findings/lrs_gro_1.jpg" alt="LRS-GRO 影像和所问的区域" loading="lazy"><img src="../static/img/findings/lrs_gro_2.jpg" alt="所问区域的放大" loading="lazy"></figure>
+      <div class="fl-name"><b>LRS-GRO · 视觉问答</b><span>114 道带答案的问题，免训练</span></div>
+      <div class="hb" id="fl-lrs"></div>
+      <p class="fl-sum"><b>114 个答案</b>（4.3%）与全部 <b>2,656</b> <span class="nw">个答案持平</span>，<span class="nw">并超出此前最好水平 <b>4.8</b></span>。</p>
+    </div>
+  </div>
+  <p class="small">GPT-6-Astra 在 12 小时内构建的模型在隐藏测试集上的分数。深蓝：少量标注；浅蓝：同一智能体用全部标注；灰色：已发表方法（OpenEarthMap 上均用全部 2,700 张图块训练）。OpenEarthMap 图块取自其训练集。</p>
+  <div class="two fl-more">
+    <div>
+      <p>verifier 只需少量标注，其余标注留给训练效果最好。按这种方式分配，<b>10% 的土地覆盖标注就能超过此前最好水平</b>。</p>
+    </div>
+    <figure class="fig"><img src="../static/img/paper/settings.png" alt="各种学习设定，都是对 harness 和 verifier 的选择" loading="lazy"><figcaption>各种学习设定，都是对 harness 和 verifier 的选择。</figcaption></figure>
+  </div>
+  <figure class="fig"><img src="../static/img/paper/labels.png" alt="标注效率" loading="lazy"></figure>
+</section>
+
+<section class="wrap" id="disaster">
+  <h2>新灾害，一个目标标注都不用</h2>
+  <p class="lead">以从 BRIGHT 中留出的 <b>2023 年土耳其地震</b>作为新灾害，verifier 里<b>没有</b>这次灾害的<b>任何标注</b>。只用一张 H100，GPT-6.1-Sol 构建的模型就超过了所有已发表的零样本、域适应、半监督和单样本结果。</p>
+  <div class="dz">
+    <div class="dz-left">
+      <div class="dz-zero"><b>0</b><span><strong>个目标标注</strong>在 verifier 中</span></div>
+      <div class="dz-pics">
+        <figure><img src="../static/img/findings/turkey_pre.jpg" alt="地震灾前的光学影像" loading="lazy"><figcaption>灾前光学</figcaption></figure>
+        <figure><img src="../static/img/findings/turkey_post.jpg" alt="同一地点灾后的 SAR 影像" loading="lazy"><figcaption>灾后 SAR</figcaption></figure>
+      </div>
+    </div>
+    <div class="dz-right">
+      <div class="hb wide" id="dz-bars"></div>
+      <p class="fl-sum">有 <b>300</b> 个目标标注、其中 30 个用于 verifier 时，模型达到 <b>54.0</b>，超过<span class="nw">用<b>全部</b>目标标注</span>训练的 ChangeMamba（52.7）。</p>
+    </div>
+  </div>
+  <p class="small">这次地震 224 对测试影像上的 4 类 mIoU；灰色：各设定下已发表的最好结果（Chen et al., 2025）。影像：智能体能看到的这次地震的一对无标注影像，出自 BRIGHT（Chen et al., 2025）；光学影像来自 Maxar Open Data Program（CC BY-NC 4.0），SAR 影像来自 Capella 和 Umbra 的开放数据计划（CC BY 4.0）。</p>
+</section>
+
+<section class="wrap" id="verifier">
+  <h2>不会对 verifier 过拟合</h2>
+  <p class="lead">verifier 选出的模型，在智能体从未见过的<b>隐藏测试集</b>上表现同样好。</p>
+  <div class="vf">
+    <div class="vf-chart" id="vf-chart"></div>
+    <div class="vf-cards">
+      <div class="vf-card"><b>9 / 9</b><span>verifier 给九个智能体的排名与<span class="nw">隐藏测试集</span>完全一致</span></div>
+      <div class="vf-card"><b>≤ 2.5</b><span>OpenEarthMap 和 LRS-GRO 上<span class="nw">每次运行</span>的 verifier 与<span class="nw">隐藏测试集</span>分差</span></div>
+      <div class="vf-card"><b>≤ 0.4</b><span>SEVIR 和全标注 PASTIS 上 verifier 与<span class="nw">隐藏测试集</span>的分差</span></div>
+      <div class="vf-card"><b>更高</b><span>HRSID、LRS-GRO 和 LaSeRS 上，<span class="nw">隐藏测试集</span>分数反而更高</span></div>
+    </div>
+  </div>
+  <p class="small">GPT-6-Astra 的全标注运行；Δ = 隐藏测试集 − verifier，按未取整的分数计算；WHU-Stereo 用 100 − D1。排名针对 OpenEarthMap 6 张标注设定上的九个智能体。</p>
+</section>
+
+<section class="wrap" id="single-gpu">
+  <h2>一张 GPU、国产<span class="nw">智能体</span>，同样够用</h2>
+  <p class="lead">只用<b>一张 H100</b>，Codex 中的 GPT-6.1-Sol 在 <b>10 个任务中的 8 个</b>上超过此前最好水平，Kimi Code 中的 Kimi-K3.1-Pro 在 <b>6 个</b>上超过。</p>
+  <ul class="sg-legend">
+    <li><i class="sota"></i>此前 SOTA</li>
+    <li><i class="sol"></i>GPT-6.1-Sol · 1 × H100 · <b>每次运行 7–27 美元</b></li>
+    <li><i class="kimi"></i>Kimi-K3.1-Pro · 1 × H100 · <b>每次运行 12–39 美元</b></li>
+    <li><i class="win"></i>超过 SOTA</li>
+  </ul>
+  <div class="sg" id="sg-grid"></div>
+  <p class="small">全标注任务，隐藏测试集分数，12 小时；↓ 表示越低越好。费用：一次运行的模型调用费用，按轨迹日志里的 token 数和各模型的标价计算。</p>
+</section>
+
+<section class="wrap" id="qualitative">
+  <h2>最终模型的效果</h2>
+  <p class="lead">主结果中智能体构建的模型的输出样例，每个标签页一个任务。</p>
+  <div class="qual-tabs" id="qual-tabs"></div>
+  <figure class="fig qual"><img id="qual-img" alt="效果图"></figure>
+  <p class="small">OpenEarthMap、BRIGHT、HRSID、PASTIS、Open-Canopy、WHU-Stereo、SEVIR、LRS-GRO 和 LaSeRS 的样例，各自遵循所属数据集的许可；转用时请引用原数据集。</p>
+</section>
+
+<section class="wrap" id="release">
+  <h2>全部开源</h2>
+  <div class="release">
+    <a class="rcard" href="https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO"><b>16 个模型</b><span>主结果中智能体构建的模型，各有权重、推理代码和模型卡。</span><i>Hugging Face →</i></a>
+    <a class="rcard" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/train"><b>训练代码</b><span>在单张 GPU 上以固定随机种子，从零重新训练这 16 个模型。</span><i>GitHub train/ →</i></a>
+    <a class="rcard" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/tasks"><b>16 个任务包</b><span>主结果所用的 Harbor 任务：harness、封闭的 verifier 和评分程序。可用任何智能体运行。</span><i>GitHub tasks/ →</i></a>
+    <a class="rcard" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/tasks/template"><b>任务模板</b><span>把自己的数据集做成任务；verifier 和评分程序都已写好。</span><i>GitHub template →</i></a>
+  </div>
+</section>
+
+<section class="wrap" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button type="button" id="copy-bib">复制</button>
+<pre id="bib-text">@article{zhao2026rsi4eo,
+  title   = {The Last Remote Sensing Model Built by Humans? Casting Any Earth Observation Task as Recursive Self-Improvement},
+  author  = {Zhao, Sijie and Zhou, Zeqi and Qi, Heli and Fu, Xuanchao and Liu, Minghao and Zheng, Zhuo and Xia, Junshi and Wang, Junjue and Xuan, Weihao and Yokoya, Naoto},
+  journal = {arXiv preprint arXiv:2610.18845},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="../static/img/utokyo.png" alt="东京大学" class="logo"><img src="../static/img/riken.png" alt="理化学研究所" class="logo"><img src="../static/img/stanford.png" alt="斯坦福大学" class="logo sq">
+  </div>
+</footer>
+
+<script src="../static/js/main.js"></script>
+</body>
+</html>

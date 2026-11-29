@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSI4EO: Casting Any Earth Observation Task as Recursive Self-Improvement</title>
+<meta name="description" content="A general-purpose coding agent builds Earth observation models without human input and surpasses the state of the art on all 10 tasks, against more than 1,000 published methods.">
+<meta property="og:title" content="The Last Remote Sensing Model Built by Humans? Casting Any Earth Observation Task as Recursive Self-Improvement">
+<meta property="og:description" content="Within 12 hours, models that an agent builds surpass the state of the art on all 10 EO tasks of five types.">
+<meta property="og:image" content="https://yokoya-lab-utokyo.github.io/RSI4EO/static/img/hero_poster.jpg">
+<meta property="og:url" content="https://yokoya-lab-utokyo.github.io/RSI4EO/">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="zh-CN" href="https://yokoya-lab-utokyo.github.io/RSI4EO/zh/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <nav class="lang" aria-label="Language"><b>EN</b><span>/</span><a href="zh/" lang="zh-CN" hreflang="zh-CN">中文</a></nav>
+  <div class="wrap wide">
+    <p class="kicker">RSI4EO · Recursive Self-Improvement for Earth Observation</p>
+    <h1>The Last Remote Sensing Model Built by Humans?<br>
+      Casting <em>Any</em> Earth Observation Task <br>as Recursive Self-Improvement</h1>
+    <p class="authors">
+      <span>Sijie Zhao<sup>1*</sup></span>
+      <span>Zeqi Zhou<sup>1*</sup></span>
+      <span>Heli Qi<sup>2</sup></span>
+      <span>Xuanchao Fu<sup>2</sup></span>
+      <span>Minghao Liu<sup>1</sup></span>
+      <span>Zhuo Zheng<sup>3</sup></span>
+      <span>Junshi Xia<sup>2</sup></span>
+      <span>Junjue Wang<sup>1,2</sup></span>
+      <span>Weihao Xuan<sup>1,2†</sup></span>
+      <span>Naoto Yokoya<sup>1,2†</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>The University of Tokyo &nbsp; <sup>2</sup>RIKEN &nbsp; <sup>3</sup>Stanford University
+      <br><span class="note">* Equal contribution &nbsp; † Corresponding authors</span></p>
+    <nav class="buttons">
+      <a class="btn" href="https://arxiv.org/abs/2610.18845"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO"><svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+      <a class="btn" href="https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO"><span class="emoji">🤗</span>Models</a>
+      <a class="btn" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/tasks"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l3 3-3 3M12 15h5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Tasks</a>
+      <a class="btn" href="static/video/rsi4eo_teaser.mp4"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Video</a>
+      <a class="btn" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M9 8h6M9 12h6M9 16h3" fill="none" stroke="currentColor" stroke-width="2"/></svg>BibTeX</a>
+    </nav>
+  </div>
+  <div class="wrap wide">
+    <figure class="teaser-video">
+      <video autoplay muted loop playsinline poster="static/img/hero_poster.jpg">
+        <source src="static/video/hero.mp4" type="video/mp4">
+      </video>
+      <figcaption>One 12-hour run of a coding agent on six-label OpenEarthMap. Left: the best verifier score so far. Right: the labels that each generation of its model writes for an unlabeled tile, which train the next generation (shown from a from-scratch rerun of the same pipeline).</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents"><div class="toc-in"><a href="#method">Method</a><a href="#results">Main results</a><a href="#generations">Self-improvement</a><a href="#agents">Stronger agents</a><a href="#labels">Few labels</a><a href="#disaster">New disaster</a><a href="#verifier">No overfitting</a><a href="#single-gpu">Single GPU</a><a href="#qualitative">Visual results</a><a href="#release">Open source</a><a href="#bibtex">BibTeX</a></div></nav>
+
+<main>
+<section class="wrap tldr">
+  <p><strong>We hand the whole job of building an Earth observation (EO) model to a coding agent.</strong>
+  Any verifiable EO task becomes a <span class="hl-h">harness</span>, which defines what the agent may use, and a sealed
+  <span class="hl-v">verifier</span>, which defines what counts as success and returns only scores. Given these two components, a
+  general-purpose coding agent builds the model without human input and improves it recursively on its own outputs.</p>
+</section>
+
+<section class="wrap stats">
+  <div class="stat"><b>10 / 10</b><span>EO tasks where the agent-built model surpasses the state of the art</span></div>
+  <div class="stat"><b>1,000+</b><span>published methods compared, across five types of EO tasks</span></div>
+  <div class="stat"><b>0.2–4.3%</b><span>of the training labels reach 72–108% of the state-of-the-art score</span></div>
+  <div class="stat"><b>12 h</b><span>per task, offline, with no human input during the run</span></div>
+</section>
+
+<section class="wrap" id="method">
+  <h2>How it works</h2>
+  <figure class="fig"><img src="static/img/paper/teaser_loop.png" alt="RSI4EO overview" loading="lazy"></figure>
+  <div class="three">
+    <div class="card">
+      <h3><span class="dot h"></span>Harness</h3>
+      <p>Data, pretrained checkpoints, libraries and compute: everything the agent may use. Learning from a handful of labels, training-free adaptation and responding to a new disaster all become choices of the harness and the verifier.</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot v"></span>Sealed verifier</h3>
+      <p>It runs every pipeline the agent submits on data the agent never sees and returns only the score. The hidden test grades the final pipeline once.</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot r"></span>Recursion</h3>
+      <p>Each generation of the model is built from the outputs of the last: its pseudo-labels, its checkpoints, its own predictions. The verifier decides which generation is kept.</p>
+    </div>
+  </div>
+  <div class="two figs-small">
+    <figure class="fig"><img src="static/img/paper/sealed_verifier.png" alt="Sealed verifier" loading="lazy"><figcaption>A pipeline goes in and only its score comes back.</figcaption></figure>
+    <figure class="fig"><img src="static/img/paper/mechanisms.png" alt="Three levels of self-improvement" loading="lazy"><figcaption>Each generation learns from the last at three levels; the agent chooses which.</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="results">
+  <h2>State of the art on all 10 tasks</h2>
+  <p class="lead">Hidden-test scores of the models that GPT-6-Astra builds in Codex within 12 hours, against the best published result on each benchmark. The median lead is about half of all the progress that published methods have made over the classic baseline.</p>
+  <div class="tasks" id="task-grid"></div>
+  <p class="small">Large numbers: lead over the previous state of the art (SOTA), with all training labels; ↓ lower is better. On LRS-GRO the agent trains no parameter: its pipeline wraps a frozen Qwen3-VL-8B.</p>
+</section>
+
+<section class="wrap" id="generations">
+  <h2>Watch a model improve itself</h2>
+  <p class="lead">Two tasks, two kinds of output. On the same samples, each view shows the models that one agent kept during a single run, with the verifier score of each: self-training generations that label land cover, and a stacked policy that flies a drone to a place described in words.</p>
+  <div class="task-switch" id="gen-switch" role="tablist">
+    <button type="button" class="active" data-pane="gen-oem">OpenEarthMap<small>land cover</small></button>
+    <button type="button" data-pane="gen-citynav">CityNav<small>navigation</small></button>
+  </div>
+
+  <div class="task-pane" id="gen-oem">
+  <p class="task-lead">Six labeled tiles of OpenEarthMap. In each generation, the kept model labels the 4,194 unlabeled tiles, and those labels train the next generation. Over eight generations the verifier mIoU rises from 53.0 to 61.9, and the agent finally writes scripts that run this loop without its intervention.</p>
+  <div class="viewer">
+    <div class="tile-tabs" id="tile-tabs"></div>
+    <div class="viewer-panes">
+      <figure><img id="v-img" alt="Unlabeled tile"><figcaption>Unlabeled tile</figcaption></figure>
+      <figure><img id="v-lab" alt="Labels of the selected generation"><figcaption id="v-cap"></figcaption></figure>
+      <div class="viewer-side">
+        <div class="gen-big"><span>Generation</span><b id="v-gen">0</b></div>
+        <div class="gen-big"><span>Verifier mIoU</span><b id="v-score">53.0</b></div>
+        <input type="range" id="v-slider" min="0" max="7" step="1" value="0" aria-label="Generation">
+        <div class="slider-scale"><span>0</span><span>7</span></div>
+        <button class="play" id="v-play" type="button">▶ Play</button>
+        <ul class="legend" id="legend"></ul>
+      </div>
+    </div>
+    <p class="small">Labels from a from-scratch rerun of the same pipeline; dark pixels fall below the confidence threshold and are not used for training. Imagery: OpenEarthMap (Xia et al., 2023), licences per region at <a href="https://open-earth-map.org/attribution.html">open-earth-map.org/attribution</a>.</p>
+  </div>
+  </div>
+
+  <div class="task-pane" id="gen-citynav" hidden>
+  <p class="task-lead">CityNav: fly a drone to a place described in words over a city it has mapped from 50 m up. Over 12 hours the agent stacks a learned prior, a visual refiner and a fine-tuned vision-language localizer, and the verifier success rate climbs from 26.5% to 60.0%.</p>
+  <div class="viewer">
+    <div class="tile-tabs" id="cn-tabs"></div>
+    <p class="cn-desc" id="cn-desc"><small>Instruction</small><span></span></p>
+    <div class="viewer-panes">
+      <figure>
+        <div class="cn-stack"><img id="cn-img1" alt="Aerial view"><svg id="cn-svg1"></svg><div class="scale-bar" id="cn-scale"></div></div>
+        <figcaption>Start and target</figcaption>
+      </figure>
+      <figure>
+        <div class="cn-stack"><img id="cn-img2" alt="Aerial view"><img id="cn-heat" class="heat" alt=""><svg id="cn-svg2"></svg></div>
+        <figcaption id="cn-cap">Flight</figcaption>
+      </figure>
+      <div class="viewer-side">
+        <div class="gen-big"><span>Stage</span><b id="cn-stage">1</b><small id="cn-stagename"></small></div>
+        <div class="gen-big"><span>Verifier success</span><b id="cn-score">26.5%</b></div>
+        <input type="range" id="cn-slider" min="0" max="3" step="1" value="0" aria-label="Stage">
+        <div class="slider-scale"><span>first</span><span>final</span></div>
+        <button class="play" id="cn-play" type="button">▶ Play</button>
+        <div class="cn-outcome" id="cn-outcome"></div>
+        <ul class="legend">
+          <li><i class="round" style="background:#fff"></i>Start</li>
+          <li><i class="round" style="background:rgba(34,197,94,.35);border-color:#22c55e"></i>Target, 20 m</li>
+          <li><i class="line" style="background:#38bdf8"></i>Flight</li>
+          <li><i style="background:linear-gradient(90deg,#ff8a2a,#ffe25a)"></i>Model's belief</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small">Training episodes flown in the simulator by the models each stage selected, from a from-scratch rerun of the pipeline; verifier scores are those of the original run on the 2,826 unseen validation episodes. Aerial views rendered from SensatUrban point clouds (Hu et al., 2021; CC BY-NC-SA, non-commercial use); episodes and descriptions from CityNav (Lee et al., 2024; CC BY 4.0).</p>
+  </div>
+  </div>
+
+  <figure class="fig"><img src="static/img/paper/runs3.png" alt="Progress within a run, self-training lineage and verifier vs hidden test" loading="lazy">
+    <figcaption>(a) Half of the final verifier gain comes within 0.8 h and 90% within 4.0 h (median of 16 runs). (b) The OpenEarthMap self-training lineage above. (c) Hidden-test against verifier score, detailed in <a href="#verifier">No overfitting to the verifier</a> below.</figcaption></figure>
+</section>
+
+<section class="wrap" id="agents">
+  <h2>Stronger agents build stronger models</h2>
+  <p class="lead">Nine agents on six-label OpenEarthMap, with the same harness, verifier and 12-hour budget. From the oldest to the newest of three generations, the GPT and Kimi families gain 7.9 and 8.5 mIoU, so EO models improve as agents do.</p>
+  <div class="agents" id="agent-chart"></div>
+  <p class="small">Hidden-test mIoU. The starter pipeline given to every agent scores 34.0.</p>
+</section>
+
+<section class="wrap" id="labels">
+  <h2>A few labels are enough</h2>
+  <p class="lead"><b>6 labeled tiles</b> or <b>114 answered questions</b> approach or beat methods that use all labels. Across six few-label tasks, 0.2 to 4.3% of the training labels reach 72 to 108% of the state-of-the-art score obtained with all labels.</p>
+  <div class="fl-blocks">
+    <div class="fl-block">
+      <figure class="fl-pics"><img src="static/img/findings/oem_six_tiles.jpg" alt="The six labeled training tiles of OpenEarthMap, image above the diagonal and label below" loading="lazy"></figure>
+      <div class="fl-name"><b>OpenEarthMap · land-cover mapping</b><span>6 labeled tiles, one per continent</span></div>
+      <div class="hb" id="fl-oem"></div>
+      <p class="fl-sum"><b>6 tiles</b> (0.2%) reach <b>89%</b> of the full-label state of the art.</p>
+    </div>
+    <div class="fl-block">
+      <figure class="fl-pics two-pics"><img src="static/img/findings/lrs_gro_1.jpg" alt="LRS-GRO image with the asked region" loading="lazy"><img src="static/img/findings/lrs_gro_2.jpg" alt="Zoom on the asked region" loading="lazy"></figure>
+      <div class="fl-name"><b>LRS-GRO · visual QA</b><span>114 answered questions, training-free</span></div>
+      <div class="hb" id="fl-lrs"></div>
+      <p class="fl-sum"><b>114 answers</b> (4.3%) score as high as all <b>2,656</b> and beat the state of the art by <b>4.8</b>.</p>
+    </div>
+  </div>
+  <p class="small">Hidden-test scores of the models built by GPT-6-Astra within 12 hours. Dark blue: few labels; light blue: the same agent with all labels; grey: published methods, on OpenEarthMap trained with all 2,700 tiles. OpenEarthMap tiles from its training split.</p>
+  <div class="two fl-more">
+    <div>
+      <p>A verifier needs only a few labels, and the rest serve best in training. Split this way, <b>10% of the land-cover labels surpass the previous state of the art</b>.</p>
+    </div>
+    <figure class="fig"><img src="static/img/paper/settings.png" alt="Learning settings as choices of the harness and the verifier" loading="lazy"><figcaption>Learning settings are choices of the harness and the verifier.</figcaption></figure>
+  </div>
+  <figure class="fig"><img src="static/img/paper/labels.png" alt="Label efficiency" loading="lazy"></figure>
+</section>
+
+<section class="wrap" id="disaster">
+  <h2>A new disaster, without a single target label</h2>
+  <p class="lead">On the <b>2023 Turkey earthquake</b>, held out from BRIGHT, the verifier holds <b>no label</b> of the new event. On a single H100 GPU, GPT-6.1-Sol builds a model that surpasses every published zero-shot, domain-adaptation, semi-supervised and one-shot result.</p>
+  <div class="dz">
+    <div class="dz-left">
+      <div class="dz-zero"><b>0</b><span><strong>target labels</strong>in the verifier</span></div>
+      <div class="dz-pics">
+        <figure><img src="static/img/findings/turkey_pre.jpg" alt="Pre-event optical image of the earthquake" loading="lazy"><figcaption>Pre-event optical</figcaption></figure>
+        <figure><img src="static/img/findings/turkey_post.jpg" alt="Post-event SAR image of the same place" loading="lazy"><figcaption>Post-event SAR</figcaption></figure>
+      </div>
+    </div>
+    <div class="dz-right">
+      <div class="hb wide" id="dz-bars"></div>
+      <p class="fl-sum">With <b>300</b> target labels, 30 of them in the verifier, the model reaches <b>54.0</b>, above the 52.7 of ChangeMamba trained on <b>all</b> target labels.</p>
+    </div>
+  </div>
+  <p class="small">4-class mIoU on the 224 test pairs of the earthquake; grey: best published result of each setting (Chen et al., 2025). Images: one unlabeled pair of the earthquake that the agent sees, from BRIGHT (Chen et al., 2025); optical image from the Maxar Open Data Program (CC BY-NC 4.0), SAR image from the Capella and Umbra open data programs (CC BY 4.0).</p>
+</section>
+
+<section class="wrap" id="verifier">
+  <h2>No overfitting to the verifier</h2>
+  <p class="lead">The models the verifier selects score as well on the <b>hidden test</b>, which the agent never sees.</p>
+  <div class="vf">
+    <div class="vf-chart" id="vf-chart"></div>
+    <div class="vf-cards">
+      <div class="vf-card"><b>9 / 9</b><span>agents ranked by the verifier exactly as by the hidden test</span></div>
+      <div class="vf-card"><b>≤ 2.5</b><span>points apart in every run on OpenEarthMap and LRS-GRO</span></div>
+      <div class="vf-card"><b>≤ 0.4</b><span>points apart on SEVIR and full-label PASTIS</span></div>
+      <div class="vf-card"><b>higher</b><span>hidden-test score on HRSID, LRS-GRO and LaSeRS</span></div>
+    </div>
+  </div>
+  <p class="small">Full-label runs of GPT-6-Astra; Δ = hidden test − verifier, from unrounded scores; WHU-Stereo as 100 − D1. The ranking covers the nine agents on six-label OpenEarthMap.</p>
+</section>
+
+<section class="wrap" id="single-gpu">
+  <h2>A single GPU and another developer's agent suffice</h2>
+  <p class="lead">On <b>one H100 GPU</b>, GPT-6.1-Sol in Codex beats the previous state of the art on <b>8 of 10</b> tasks, and Kimi-K3.1-Pro in Kimi Code on <b>6</b>.</p>
+  <ul class="sg-legend">
+    <li><i class="sota"></i>previous SOTA</li>
+    <li><i class="sol"></i>GPT-6.1-Sol · 1 × H100 · <b>$7–27 per run</b></li>
+    <li><i class="kimi"></i>Kimi-K3.1-Pro · 1 × H100 · <b>$12–39 per run</b></li>
+    <li><i class="win"></i>beats the SOTA</li>
+  </ul>
+  <div class="sg" id="sg-grid"></div>
+  <p class="small">Full-label tasks, hidden-test scores, 12 hours; ↓ lower is better. Cost: model usage of one run, from the token counts in the trajectory logs and the list price of each model.</p>
+</section>
+
+<section class="wrap" id="qualitative">
+  <h2>Results of the final models</h2>
+  <p class="lead">Outputs of the agent-built models of the main results, one tab per task.</p>
+  <div class="qual-tabs" id="qual-tabs"></div>
+  <figure class="fig qual"><img id="qual-img" alt="Qualitative results"></figure>
+  <p class="small">Samples of OpenEarthMap, BRIGHT, HRSID, PASTIS, Open-Canopy, WHU-Stereo, SEVIR, LRS-GRO and LaSeRS under the licences of each dataset; please cite the original datasets when reusing them.</p>
+</section>
+
+<section class="wrap" id="release">
+  <h2>Everything is open</h2>
+  <div class="release">
+    <a class="rcard" href="https://huggingface.co/UTokyo-Yokoya-Lab/RSI4EO"><b>16 models</b><span>The agent-built models of the main results: weights, inference code and a model card each.</span><i>Hugging Face →</i></a>
+    <a class="rcard" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/train"><b>Training code</b><span>Retrains each of the 16 models from scratch on one GPU with fixed seeds.</span><i>GitHub train/ →</i></a>
+    <a class="rcard" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/tasks"><b>16 task packages</b><span>The Harbor tasks behind the main results: harness, sealed verifier and grader. Run any agent on them.</span><i>GitHub tasks/ →</i></a>
+    <a class="rcard" href="https://github.com/Yokoya-Lab-UTokyo/RSI4EO/tree/main/tasks/template"><b>Task template</b><span>Cast your own dataset as a task; the verifier and grader are already written.</span><i>GitHub template →</i></a>
+  </div>
+</section>
+
+<section class="wrap" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button type="button" id="copy-bib">Copy</button>
+<pre id="bib-text">@article{zhao2026rsi4eo,
+  title   = {The Last Remote Sensing Model Built by Humans? Casting Any Earth Observation Task as Recursive Self-Improvement},
+  author  = {Zhao, Sijie and Zhou, Zeqi and Qi, Heli and Fu, Xuanchao and Liu, Minghao and Zheng, Zhuo and Xia, Junshi and Wang, Junjue and Xuan, Weihao and Yokoya, Naoto},
+  journal = {arXiv preprint arXiv:2610.18845},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="static/img/utokyo.png" alt="The University of Tokyo" class="logo"><img src="static/img/riken.png" alt="RIKEN" class="logo"><img src="static/img/stanford.png" alt="Stanford University" class="logo sq">
+  </div>
+</footer>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
