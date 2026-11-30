@@ -12,7 +12,7 @@
 **[Zhuo Zheng](https://scholar.google.com/citations?user=CREpn_AAAAAJ&hl=en)**<sup>3</sup> &nbsp;
 **[Junshi Xia](https://scholar.google.com/citations?user=n1aKdTkAAAAJ&hl=en)**<sup>2</sup><br>
 **[Junjue Wang](https://scholar.google.com/citations?user=H58gKSAAAAAJ&hl=en)**<sup>1,2</sup> &nbsp;
-**[Weihao Xuan](https://scholar.google.com/citations?user=7e0W-2AAAAJ&hl=en)**<sup>1,2†</sup> &nbsp;
+**[Weihao Xuan](https://scholar.google.com/citations?user=7e0W-2AAAAAJ&hl=en)**<sup>1,2†</sup> &nbsp;
 **[Naoto Yokoya](https://scholar.google.com/citations?user=DJ2KOn8AAAAJ&hl=en)**<sup>1,2†</sup>
 
 <sup>1</sup>东京大学 &nbsp; <sup>2</sup>理化学研究所（RIKEN） &nbsp; <sup>3</sup>斯坦福大学
@@ -75,7 +75,13 @@ hf download UTokyo-Yokoya-Lab/RSI4EO --include "oem-full/*" --local-dir rsi4eo-m
 cd rsi4eo-models/oem-full && bash run.sh /path/to/images /path/to/predictions
 ```
 
-每张模型卡写明了输入输出格式、所需的 Python 包，以及模型从 `/opt/checkpoints/` 读取的预训练编码器。构建好的对应任务包（第 2 步）提供了这些。
+每张模型卡写明了输入输出格式、所需的 Python 包，以及模型从 `/opt/checkpoints/` 读取的预训练编码器。构建好的对应任务包（第 2 步）提供了这些。不构建任务包时，也可以只把模型需要的编码器下载到这些路径，例如：
+
+```bash
+hf download facebook/dinov2-large --local-dir /opt/checkpoints/hf/dinov2-large
+```
+
+[DINOv3 ViT-L/16 SAT-493M](https://huggingface.co/facebook/dinov3-vitl16-pretrain-sat493m) 是需要申请访问的仓库：先在它的 Hugging Face 页面上接受许可，再用读取令牌下载。每张模型卡列出了该模型需要的路径和各编码器的来源，包括不在 Hugging Face 上的 torchvision 和 VMamba 权重。
 
 ### 2. 从零训练模型
 
@@ -88,6 +94,14 @@ docker build -t rsi4eo/oem-few ../build/oem-few/environment
 docker run --rm --gpus 1 --shm-size 32g \
   -v "$(git rev-parse --show-toplevel)/train/oem-few:/recipe" -v /path/to/scratch:/scratch \
   rsi4eo/oem-few bash -c 'RECIPE=/recipe WORK=/scratch/work OUT=/scratch/out bash /recipe/train.sh'
+```
+
+BRIGHT 和 HRSID 的任务包（`bright-*`、`hrsid-*`）在包目录内原地构建（见该任务的 README），第 3 步对它们用 `-p .` 运行 Harbor：
+
+```bash
+cd tasks/bright-few
+python3 build.py --raw /path/to/raw                              # 不加 --out
+docker build -t rsi4eo/bright-few environment
 ```
 
 `$OUT/main/` 里得到的就是 Hugging Face 上的那个推理包。不同模型在一张 GB200 上训练 5 到 35 小时；每份训练代码的 README 写明了各阶段的用时和显存，以及快速把整条流程走一遍的开关。`citynav-full`、`lasers-full`、`lrsgro-*` 和 `sevir-full` 的视觉语言模型或训练数据太大，不放进镜像：`docker run` 时加上 `../build/<任务>/environment/docker-compose.yaml` 里的挂载。
@@ -138,7 +152,7 @@ GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测�
 | [Open-Canopy](https://openaccess.thecvf.com/content/CVPR2025/html/Fogel_Open-Canopy_Towards_Very_High_Resolution_Forest_Monitoring_CVPR_2025_paper.html) | 冠层高度估计 | MAE (m) ↓ | 2.72 (1.5%) | **2.44** (−0.08) | 2.52 ([PVTv2](https://doi.org/10.1007/s41095-022-0274-8)) |
 | [WHU-Stereo](https://doi.org/10.1109/TGRS.2023.3245205) | 立体匹配 | D1 (%) ↓ |  | **8.95** (−1.05) | 10.00 ([Meta-MRGE](https://doi.org/10.1016/j.isprsjprs.2026.03.017)) |
 | [SEVIR](https://proceedings.neurips.cc/paper/2020/hash/fa78a16157fed00d7a80515818432169-Abstract.html) | 降水临近预报 | CSI-M |  | **47.61** (+2.40) | 45.21 ([SimCast](https://arxiv.org/abs/2510.07953)) |
-| [LRS-GRO](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html) | 大幅影像视觉问答，免训练 | accuracy | 65.8 (4.3%) | **65.7** (+4.7) | 61.0 ([GazeEarth](https://arxiv.org/abs/2609.31747)) |
+| [LRS-GRO](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html) | 大幅影像视觉问答，免训练 | accuracy | **65.8** (4.3%) | **65.7** (+4.7) | 61.0 ([GazeEarth](https://arxiv.org/abs/2609.31747)) |
 | [LaSeRS](https://arxiv.org/abs/2512.20013) | 语言引导分割 | gIoU |  | **78.7** (+8.2) | 70.5 ([FIRM-4B](https://arxiv.org/abs/2608.13980)) |
 | [CityNav](https://arxiv.org/abs/2406.14240) | 语言引导的空中导航 | SR (%) |  | **62.38** (+24.61) | 37.77 ([GeoReasoner](https://arxiv.org/abs/2610.41446)) |
 
@@ -229,7 +243,7 @@ GPT-6-Astra 在 Codex 中用 4 张 GB200、12 小时构建的模型在隐藏测�
 ## 许可
 
 - **代码**（含任务包）：[MIT License](LICENSE)。
-- **模型权重**：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)；两个 OpenEarthMap 模型跟随 OpenEarthMap 数据的许可，用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。用到 DINOv3 的模型还须遵守 [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)，各自在 Hugging Face 上的文件夹里附有副本。
+- **模型权重**：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)；两个 OpenEarthMap 模型、两个 BRIGHT 模型和 CityNav 模型跟随各自数据的许可（OpenEarthMap、BRIGHT，以及 CityNav 场景所来自的 SensatUrban），用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。用到 DINOv3 的模型还须遵守 [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)，各自在 Hugging Face 上的文件夹里附有副本。
 - 其他预训练模型和数据集沿用各自的许可。
 
 ## 引用

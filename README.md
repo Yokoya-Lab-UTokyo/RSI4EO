@@ -12,7 +12,7 @@
 **[Zhuo Zheng](https://scholar.google.com/citations?user=CREpn_AAAAAJ&hl=en)**<sup>3</sup> &nbsp;
 **[Junshi Xia](https://scholar.google.com/citations?user=n1aKdTkAAAAJ&hl=en)**<sup>2</sup><br>
 **[Junjue Wang](https://scholar.google.com/citations?user=H58gKSAAAAAJ&hl=en)**<sup>1,2</sup> &nbsp;
-**[Weihao Xuan](https://scholar.google.com/citations?user=7e0W-2AAAAJ&hl=en)**<sup>1,2†</sup> &nbsp;
+**[Weihao Xuan](https://scholar.google.com/citations?user=7e0W-2AAAAAJ&hl=en)**<sup>1,2†</sup> &nbsp;
 **[Naoto Yokoya](https://scholar.google.com/citations?user=DJ2KOn8AAAAJ&hl=en)**<sup>1,2†</sup>
 
 <sup>1</sup>The University of Tokyo &nbsp; <sup>2</sup>RIKEN &nbsp; <sup>3</sup>Stanford University
@@ -75,7 +75,13 @@ hf download UTokyo-Yokoya-Lab/RSI4EO --include "oem-full/*" --local-dir rsi4eo-m
 cd rsi4eo-models/oem-full && bash run.sh /path/to/images /path/to/predictions
 ```
 
-Each model card gives the input and output format, the Python packages and the pretrained encoders the model loads from `/opt/checkpoints/`. The built task package of the model (step 2) provides all of them.
+Each model card gives the input and output format, the Python packages and the pretrained encoders the model loads from `/opt/checkpoints/`. The built task package of the model (step 2) provides all of them. To use a model without building its package, download only the encoders it needs to those paths, for example:
+
+```bash
+hf download facebook/dinov2-large --local-dir /opt/checkpoints/hf/dinov2-large
+```
+
+[DINOv3 ViT-L/16 SAT-493M](https://huggingface.co/facebook/dinov3-vitl16-pretrain-sat493m) is a gated repository: accept its license on its Hugging Face page first and download it with a read token. Each model card lists the paths the model needs and the source of each encoder, including the torchvision and VMamba weights, which are not on Hugging Face.
 
 ### 2. Train a model from scratch
 
@@ -88,6 +94,14 @@ docker build -t rsi4eo/oem-few ../build/oem-few/environment
 docker run --rm --gpus 1 --shm-size 32g \
   -v "$(git rev-parse --show-toplevel)/train/oem-few:/recipe" -v /path/to/scratch:/scratch \
   rsi4eo/oem-few bash -c 'RECIPE=/recipe WORK=/scratch/work OUT=/scratch/out bash /recipe/train.sh'
+```
+
+The BRIGHT and HRSID packages (`bright-*`, `hrsid-*`) are built in place, in the package folder itself (see the task's README); in step 3, run Harbor on them with `-p .`:
+
+```bash
+cd tasks/bright-few
+python3 build.py --raw /path/to/raw                              # no --out
+docker build -t rsi4eo/bright-few environment
 ```
 
 The result in `$OUT/main/` is the same inference package as on Hugging Face. Training takes 5 to 35 hours on one GB200 GPU depending on the model; each recipe's README gives the stages, time and memory, and its switch for a quick end-to-end check of the chain. For `citynav-full`, `lasers-full`, `lrsgro-*` and `sevir-full`, the vision-language models or the training data are too large for the image: add the mounts of `../build/<task>/environment/docker-compose.yaml` to `docker run`.
@@ -138,7 +152,7 @@ Hidden-test scores of the models built by GPT-6-Astra in Codex within 12 hours o
 | [Open-Canopy](https://openaccess.thecvf.com/content/CVPR2025/html/Fogel_Open-Canopy_Towards_Very_High_Resolution_Forest_Monitoring_CVPR_2025_paper.html) | canopy height | MAE (m) ↓ | 2.72 (1.5%) | **2.44** (−0.08) | 2.52 ([PVTv2](https://doi.org/10.1007/s41095-022-0274-8)) |
 | [WHU-Stereo](https://doi.org/10.1109/TGRS.2023.3245205) | stereo matching | D1 (%) ↓ |  | **8.95** (−1.05) | 10.00 ([Meta-MRGE](https://doi.org/10.1016/j.isprsjprs.2026.03.017)) |
 | [SEVIR](https://proceedings.neurips.cc/paper/2020/hash/fa78a16157fed00d7a80515818432169-Abstract.html) | precipitation nowcasting | CSI-M |  | **47.61** (+2.40) | 45.21 ([SimCast](https://arxiv.org/abs/2510.07953)) |
-| [LRS-GRO](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html) | large-image VQA, training-free | accuracy | 65.8 (4.3%) | **65.7** (+4.7) | 61.0 ([GazeEarth](https://arxiv.org/abs/2609.31747)) |
+| [LRS-GRO](https://openaccess.thecvf.com/content/CVPR2026/html/Liu_ZoomEarth_Active_Perception_for_Ultra-High-Resolution_Geospatial_Vision-Language_Tasks_CVPR_2026_paper.html) | large-image VQA, training-free | accuracy | **65.8** (4.3%) | **65.7** (+4.7) | 61.0 ([GazeEarth](https://arxiv.org/abs/2609.31747)) |
 | [LaSeRS](https://arxiv.org/abs/2512.20013) | language-guided segmentation | gIoU |  | **78.7** (+8.2) | 70.5 ([FIRM-4B](https://arxiv.org/abs/2608.13980)) |
 | [CityNav](https://arxiv.org/abs/2406.14240) | aerial navigation from language | SR (%) |  | **62.38** (+24.61) | 37.77 ([GeoReasoner](https://arxiv.org/abs/2610.41446)) |
 
@@ -229,7 +243,7 @@ Each row is one model of the main results, with its weights on Hugging Face, its
 ## License
 
 - **Code**, including the task packages: [MIT License](LICENSE).
-- **Model weights**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the two OpenEarthMap models follow the OpenEarthMap data license, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Models that use DINOv3 are also subject to the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md), included in their Hugging Face folders.
+- **Model weights**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the two OpenEarthMap models, the two BRIGHT models and the CityNav model follow the licenses of their data (OpenEarthMap, BRIGHT, and SensatUrban, from which the CityNav scenes are rendered), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Models that use DINOv3 are also subject to the [DINOv3 License](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md), included in their Hugging Face folders.
 - Other pretrained models and the datasets keep their own licenses.
 
 ## Citation
