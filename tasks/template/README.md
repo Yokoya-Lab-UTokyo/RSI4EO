@@ -67,6 +67,12 @@ measuring the same thing.
 
 ## Check it
 
+The build needs Python 3.9+ and `pip install numpy pillow huggingface_hub`. The starter's
+DINOv3 weights are gated: request access to
+[facebook/dinov3-vitl16-pretrain-sat493m](https://huggingface.co/facebook/dinov3-vitl16-pretrain-sat493m)
+and log in (`hf auth login`) first, or add `--skip-weights` to try only the plumbing (the
+starter then cannot load its encoder).
+
 ```bash
 python check_common.py                       # shared copies identical
 python build.py --raw /path/to/raw --out ../build/my-task          # add --example to build the toy task
